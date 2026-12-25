@@ -1,0 +1,48 @@
+# 本仓库是纯文本的知识库：不放任何非自由载荷，也不放构建中间产物。
+# 导出器与脱敏映射表（含真实姓名，属于内部资料）不入库。
+.export/
+
+# 本机缓存层（按 cache/MANIFEST.md 自行重建，见 NON-FREE.md）
+cache/**/payload/
+cache/**/*.pkg.tar.zst
+cache/**/*.tar.gz
+cache/**/*.tar.xz
+cache/**/*.zip
+cache/**/*.bin
+cache/**/*.hex
+cache/**/*.dat
+cache/**/*.hcd
+cache/**/*.dfu
+cache/**/*.msstyles
+cache/**/*.ttf
+cache/**/*.ttc
+cache/**/*.so
+cache/**/*.orig
+cache/windows-fonts/fonts/
+cache/wallpapers/images/
+cache/pwas/icons/
+cache/win7games/
+cache/wine-games/
+
+# 机型目录下的固件转储与原始采集（Apple 版权 / 含序列号）
+models/*/firmware/macos-only/
+models/*/distros/debian/firmware/macos-only/
+models/*/hardware/raw/
+models/*/hardware/*.tar.gz
+models/*/hardware/*.zip
+models/*/firmware/*.bin
+models/*/firmware/*.hex
+models/*/firmware/**/*.dat
+
+# 采集 App 的构建中间目录
+apps/macos-collector/.build/
+apps/macos-collector/build/
+apps/macos-collector/*.app/
+
+# 英文指南的构建中间产物
+docs/guide-en/.venv/
+docs/guide-en/guide.html
+
+# 临时文件
+*.bak.*
+.DS_Store

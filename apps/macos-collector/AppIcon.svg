@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    App icon derived from the MacBook Revived brand primary avatar.
+    Source: amonisachicken/macbook-revived-brand v1.1.0
+            (assets/avatar.svg, commit 853bc19782e24e97c4bc5055983f42606f995d9a).
+    The official artwork is used without recoloring or redrawing; this wrapper
+    only applies the standard macOS icon safe area and rounded-corner mask.
+  -->
+  <defs>
+    <radialGradient id="bg" cx="0" cy="0" r="1" gradientTransform="translate(36 26) rotate(52) scale(132)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#233A36"/>
+      <stop offset=".48" stop-color="#151E22"/>
+      <stop offset="1" stop-color="#10141B"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="34" y1="22" x2="96" y2="109" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".55" stop-color="#E7ECEB"/>
+      <stop offset="1" stop-color="#BEC8C8"/>
+    </linearGradient>
+    <linearGradient id="revival" x1="46" y1="38" x2="84" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#79E8B7"/>
+      <stop offset=".52" stop-color="#68CFD0"/>
+      <stop offset="1" stop-color="#9B93FF"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <clipPath id="icon-clip">
+      <rect x="100" y="100" width="824" height="824" rx="185"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#icon-clip)">
+    <g transform="translate(100 100) scale(6.4375)">
+      <rect width="128" height="128" fill="url(#bg)"/>
+      <circle cx="64" cy="59" r="31" fill="#79E8B7" opacity=".055"/>
+      <g transform="translate(7 6) scale(.89)">
+        <rect x="22" y="28" width="84" height="60" rx="13" fill="#FFFFFF" fill-opacity=".025" stroke="url(#metal)" stroke-width="5.5"/>
+        <circle cx="64" cy="34" r="1.5" fill="#D9E0DF" opacity=".55"/>
+        <path d="M64 38C66.2 50.1 70 54.2 82 57C70 59.8 66.2 64.1 64 76C61.8 64.1 58 59.8 46 57C58 54.2 61.8 50.1 64 38Z" fill="url(#revival)" opacity=".34" filter="url(#glow)"/>
+        <path d="M64 38C66.2 50.1 70 54.2 82 57C70 59.8 66.2 64.1 64 76C61.8 64.1 58 59.8 46 57C58 54.2 61.8 50.1 64 38Z" fill="url(#revival)"/>
+        <path d="M15 96H113C113 103.2 107.2 109 100 109H28C20.8 109 15 103.2 15 96Z" fill="url(#metal)"/>
+        <path d="M54 96H74V99H54Z" fill="#79E8B7"/>
+      </g>
+    </g>
+  </g>
+</svg>

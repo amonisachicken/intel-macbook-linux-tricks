@@ -1,0 +1,42 @@
+#!/bin/sh
+# MacBook8,1 / MacBook9,1 / MacBook10,1：挂起前确保 NVMe 路径不走 D3cold，并强制 s2idle。
+# MacBook8,1: 03:00.0 / 00:1c.4；MacBook9,1/10,1: 01:00.0 / 00:1c.0。
+# 12 寸在 s2idle 长睡后偶发 brcmfmac 固件 ring 错误 / dcmd 超时；s2idle 前卸载
+# Wi-Fi、恢复后重载，避免固件假死（deep 由 brcmfmac-unload 处理，不要重复）。
+LOG=/var/log/macbook-sleep.log
+NVME_PATH="0000:00:1c.0 0000:01:00.0 0000:03:00.0 0000:00:1c.4"
+BAT=/sys/class/power_supply/BAT0
+log_state() {
+  bat=""
+  if [ -r "$BAT/capacity" ]; then
+    bat="cap=$(cat "$BAT/capacity" 2>/dev/null)% charge=$(cat "$BAT/charge_now" 2>/dev/null) voltage=$(cat "$BAT/voltage_now" 2>/dev/null) status=$(cat "$BAT/status" 2>/dev/null)"
+  fi
+  echo "$(date '+%F %T') $1 op=$2 $bat" >> "$LOG"
+}
+BRCM_FLAG=/run/macbook10-brcmfmac-reload.active
+
+case "$1" in
+  pre)
+    mode="$(cat /sys/power/mem_sleep 2>/dev/null || true)"
+    echo s2idle > /sys/power/mem_sleep 2>/dev/null || true
+    for a in $NVME_PATH; do
+      echo 0 > "/sys/bus/pci/devices/$a/d3cold_allowed" 2>/dev/null || true
+    done
+    if printf '%s\n' "$mode" | grep -q '\[s2idle\]'; then
+      touch "$BRCM_FLAG"
+      modprobe -r brcmfmac_wcc 2>/dev/null || true
+      modprobe -r brcmfmac 2>/dev/null || true
+    fi
+    log_state pre "$2"
+    sync
+    ;;
+  post)
+    if [ -e "$BRCM_FLAG" ]; then
+      modprobe brcmfmac 2>/dev/null || true
+      modprobe brcmfmac_wcc 2>/dev/null || true
+      rm -f "$BRCM_FLAG"
+    fi
+    log_state post-resumed "$2"
+    sync
+    ;;
+esac

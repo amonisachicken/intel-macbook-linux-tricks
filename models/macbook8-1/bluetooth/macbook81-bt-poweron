@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# macbook81-bt-poweron — MacBook8,1 (BCM4350C0 over the LPSS UART): cold-start
+# the Bluetooth controller after brcmfmac has initialised the combo chip, then
+# let the Broadcom serdev driver bind.
+#
+# Why this exists (see bluetooth/README.md):
+#   * The serdev driver (hci_uart.ko) normally autoloads at ~5 s into the boot
+#     via the ACPI id BCM2E7C, immediately runs its own BTPD/BTPU power cycle
+#     and then initialises the controller (HCI_Reset).  At that point the
+#     controller never answers: CTS stays low and hci0 is dead for the boot.
+#   * A cold start done later, with BT_WAKE (BTLP 0) asserted as the rail comes
+#     up (BTPU), reliably brings the UART up (verified with raw /dev/ttyS4
+#     HCI_Reset tests).
+#   * The patched driver (macbook81-bt DKMS) does not power-cycle the chip
+#     itself on this model, so the state produced here is preserved.
+#
+# hci_uart is therefore blacklisted for udev autoload (macbook81-bt.conf) and
+# loaded here after the cold start.  acpi_call-dkms provides /proc/acpi/call.
+set -u
+
+# Wait (max 10 s) for the Wi-Fi half of the combo chip to finish its firmware
+# download; cold-starting BT while brcmfmac is still initialising the chip is
+# what produced the dead-controller state.
+for _ in $(seq 1 40); do
+  [ -e /sys/module/brcmfmac ] && [ -d /sys/class/net/wlan0/phy80211 ] && break
+  sleep 0.25
+done
+
+modprobe acpi_call 2>/dev/null || true
+if [ -e /proc/acpi/call ]; then
+  acpi() { printf '%s' "$1" > /proc/acpi/call; cat /proc/acpi/call >/dev/null; }
+  # Two cycles: the first power-on after a cold boot sometimes comes up with
+  # the UART disabled; a second cycle is cheap and made the result reliable.
+  for _ in 1 2; do
+    acpi '\_SB.PCI0.URT0.BLTH.BTPD'; acpi '\_SB.PCI0.URT0.BLTH.BTLP 1'   # rail off, BT_WAKE low
+    sleep 0.7
+    acpi '\_SB.PCI0.URT0.BLTH.BTLP 0'; acpi '\_SB.PCI0.URT0.BLTH.BTPU'   # BT_WAKE high, rail on
+    sleep 0.6
+  done
+else
+  echo "macbook81-bt-poweron: acpi_call unavailable, skipping BT cold start" >&2
+fi
+
+modprobe hci_uart 2>/dev/null || true
+echo "macbook81-bt-poweron: BT cold start done, hci_uart loaded"

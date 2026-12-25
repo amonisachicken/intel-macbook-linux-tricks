@@ -1,0 +1,3 @@
+# MacBookPro13,2：两个 Alpine Ridge 控制器在 s2idle 下对 D3cold 敏感。
+# 保持 D3hot；PCI 子树级 pre/post hook 见 compatibility.md §2.5。
+ACTION=="add", SUBSYSTEM=="pci", DRIVER=="thunderbolt", ATTR{d3cold_allowed}="0"

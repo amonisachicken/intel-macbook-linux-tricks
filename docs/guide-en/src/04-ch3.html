@@ -1,0 +1,160 @@
+<!-- ======================================================================
+     CHAPTER 3
+     ====================================================================== -->
+
+<section class="chapter" id="ch3">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part I · Prepare</div>
+    <div class="chapter-number">03</div>
+    <h1>Download and verify CachyOS</h1>
+    <p class="lede">
+      A Linux ISO is one of the few downloads where a single flipped bit can
+      waste an hour. Get the image from an official source, check its SHA256,
+      and keep a copy. The verification takes a minute and removes a whole class
+      of “the installer is broken” problems.
+    </p>
+  </div>
+
+  <h2>3.1 Get the official image</h2>
+  <p>
+    Download from the official CachyOS site or one of the mirrors linked there.
+    Do not use a random re-upload, a “MacBook edition” ISO, or a file hosted by
+    a tutorial. The current desktop build at the time of writing is
+    <code>cachyos-desktop-linux-261123.iso</code>; the download page will always
+    name the current build.
+  </p>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:28%">Source</th><th>Use it for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="https://cachyos.org/download/">cachyos.org/download</a></td><td>The canonical page. Pick the desktop edition, then a mirror near you.</td></tr>
+      <tr><td><a href="https://sourceforge.net/projects/cachyos-arch/files/gui-installer/desktop/">SourceForge mirror</a></td><td>Useful when the main CDN is slow. Still verify the checksum.</td></tr>
+      <tr><td>Official mirror list</td><td>Regional mirrors listed on the download page. Choose the closest one; all serve the same signed image.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout note">
+    <div class="label">The installer is online</div>
+    <p>
+      The CachyOS desktop ISO is an <strong>online installer</strong>. It boots a
+      live environment and downloads packages while installing. You need a
+      working internet connection in the live session. The Mac’s Wi-Fi usually
+      works there; if it does not, use a USB-C Ethernet adapter or USB tethering
+      from a phone (see §5.2).
+    </p>
+  </div>
+
+  <h2>3.2 Download from macOS</h2>
+  <p>
+    The browser is fine. If you prefer the terminal, the URL below is the
+    pattern for the current build; replace <code>261123</code> with the build
+    shown on the download page if it has moved on.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre>cd ~/Downloads
+
+# Example for build 261123 — check the current name on cachyos.org first
+curl -fL -O https://iso.cachyos.org/desktop/261123/cachyos-desktop-linux-261123.iso
+
+# Also fetch the published checksum file
+curl -fL -O https://iso.cachyos.org/desktop/261123/cachyos-desktop-linux-261123.iso.sha256</pre>
+  </div>
+  <p class="footnote">
+    If the CDN is slow, use the torrent or a regional mirror from the download
+    page. A torrent is still an official image; verify it just the same.
+  </p>
+
+  <h2>3.3 Verify the SHA256</h2>
+  <p>
+    A checksum proves the file arrived intact. It does not prove who made it;
+    the GPG signature in §3.4 does that. Do both if you want the full chain.
+  </p>
+
+  <h3>macOS</h3>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre>cd ~/Downloads
+shasum -a 256 cachyos-desktop-linux-261123.iso
+cat cachyos-desktop-linux-261123.iso.sha256</pre>
+  </div>
+  <p>
+    The two long strings must match exactly. For build <code>261123</code> the
+    published SHA256 is:
+  </p>
+  <div class="code">
+    <div class="code-label">checksum · build 261123</div>
+    <pre>bb9d4c4091ef6445e78f1a67052d9d3f22bdff2608f3b2e226bac99bb0b708ec</pre>
+  </div>
+
+  <h3>Linux</h3>
+  <div class="code">
+    <div class="code-label">Linux · terminal</div>
+    <pre>cd ~/Downloads
+sha256sum -c cachyos-desktop-linux-261123.iso.sha256
+# Expected: cachyos-desktop-linux-261123.iso: OK</pre>
+  </div>
+
+  <h3>Windows</h3>
+  <div class="code">
+    <div class="code-label">Windows · PowerShell or CMD</div>
+    <pre>certUtil -hashfile cachyos-desktop-linux-261123.iso SHA256</pre>
+  </div>
+  <p>
+    Compare the output to the checksum published on the download page. Do not
+    trust a checksum pasted into a forum post or into this guide alone; the
+    official page is the authority for the current build.
+  </p>
+
+  <h2>3.4 Optional: verify the GPG signature</h2>
+  <p>
+    CachyOS signs its ISOs. This is the stronger check: it proves the image was
+    produced by the project, not just that it downloaded without corruption.
+    The commands are the same on macOS and Linux once GnuPG is installed.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS / Linux · terminal</div>
+    <pre># Import the CachyOS signing key (once)
+gpg --keyserver hkps://keys.openpgp.org --recv-key F3B607488DB35A47
+
+# Download the detached signature next to the ISO
+curl -fL -O https://iso.cachyos.org/desktop/261123/cachyos-desktop-linux-261123.iso.sig
+
+# Verify
+gpg --verify cachyos-desktop-linux-261123.iso.sig \
+  cachyos-desktop-linux-261123.iso</pre>
+  </div>
+  <p>
+    A good result contains <code>Good signature from "CachyOS"</code> and the
+    fingerprint <code>882D CFE4 8E20 51D4 8E25 62AB F3B6 0748 8DB3 5A47</code>.
+    If it does not, delete the ISO and download it again from the official page.
+  </p>
+
+  <h2>3.5 Keep a rescue copy</h2>
+  <p>
+    Copy the verified ISO to the external backup drive as well as writing it to
+    the USB. If the USB is lost or the bootloader breaks, you can recreate the
+    stick from the ISO and use the CachyOS live environment to repair the
+    install. The ISO is also useful for <code>cachy-chroot</code>.
+  </p>
+
+  <h2>3.6 A note on mirrors and region</h2>
+  <p>
+    This guide does not assume a particular country. Use the mirror nearest to
+    you from the official download page. If pacman feels slow after installation,
+    CachyOS Hello and the <code>cachyos-rate-mirrors</code> tool can re-rank the
+    package mirrors; there is no need to copy a mirror list from another guide.
+    The installation itself only needs a stable connection, not a fast one.
+  </p>
+
+  <div class="callout warn">
+    <div class="label">Do not skip verification</div>
+    <p>
+      A truncated ISO often boots far enough to show a menu and then fails in
+      confusing ways: missing packages, a broken partitioner, or an installer
+      that exits without an error. If anything feels wrong in the live session,
+      re-check the checksum before you debug the hardware.
+    </p>
+  </div>
+</section>

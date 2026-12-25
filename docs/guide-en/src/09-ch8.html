@@ -1,0 +1,228 @@
+<!-- ======================================================================
+     CHAPTER 8
+     ====================================================================== -->
+
+<section class="chapter" id="ch8">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part IV · Desktop and daily use</div>
+    <div class="chapter-number">08</div>
+    <h1>The Pantheon desktop</h1>
+    <p class="lede">
+      Pantheon is elementary OS’s desktop: a calm top panel, a dock, a global
+      app menu, and window controls on the left. It is the closest thing to
+      macOS in the Arch repositories, and it is light enough for 8 GB of RAM.
+      The installation is one package group plus a display manager.
+    </p>
+  </div>
+
+  <h2>8.1 Install Pantheon and LightDM</h2>
+  <p>
+    If you installed KDE as a fallback, keep it for now. Pantheon and KDE can
+    coexist; LightDM will become the login screen and Pantheon Wayland the
+    default session.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed pantheon lightdm lightdm-pantheon-greeter \
+  network-manager-applet
+
+sudo tee /etc/lightdm/lightdm.conf.d/50-pantheon.conf >/dev/null <<'EOF'
+[Seat:*]
+greeter-session=io.elementary.greeter
+user-session=pantheon-wayland
+EOF
+
+sudo systemctl enable lightdm
+
+# Disable other display managers if present
+sudo systemctl disable gdm 2>/dev/null || true
+sudo systemctl disable sddm 2>/dev/null || true
+
+sudo reboot</pre>
+  </div>
+  <p>
+    At the greeter, click your user, choose the <strong>Pantheon Wayland</strong>
+    session if a session menu appears, and log in. The first login creates the
+    default Pantheon configuration.
+  </p>
+
+  <div class="callout warn">
+    <div class="label">Keep a fallback session</div>
+    <p>
+      Do not remove KDE or GNOME until Pantheon has survived a reboot and a
+      suspend/resume cycle. If LightDM fails, switch to a TTY with
+      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>, log in, and re-enable the
+      previous display manager. A desktop is not worth an unbootable machine.
+    </p>
+  </div>
+
+  <h2>8.2 A macOS-flavoured theme, from GitHub</h2>
+  <p>
+    Two small upstream projects do most of the visual work. Both are installed
+    per user, so no root and no prebuilt packages from a private cache:
+  </p>
+  <ul class="tight">
+    <li><strong>EasySur</strong> — a WhiteSur fork with a softer, macOS 10.1x-style grey gradient titlebar and fixed Pantheon window controls. GitHub release <code>v1.1.0</code>.</li>
+    <li><strong>WhiteSur icon theme</strong> — the familiar macOS Big Sur icon set. GitHub source, installed with its own <code>install.sh</code>.</li>
+  </ul>
+  <div class="code">
+    <div class="code-label">shell · user, no sudo</div>
+    <pre># EasySur: prebuilt themes from the GitHub release
+curl -fL -o /tmp/EasySur-v1.1.0-themes.tar.xz \
+  https://github.com/amonisachicken/easysur-gtk-theme/releases/download/v1.1.0/EasySur-v1.1.0-themes.tar.xz
+mkdir -p "$HOME/.local/share/themes"
+tar -xJf /tmp/EasySur-v1.1.0-themes.tar.xz -C "$HOME/.local/share/themes"
+
+# WhiteSur icons: source install into the user icon directory
+git clone --depth=1 https://github.com/vinceliuice/WhiteSur-icon-theme.git \
+  /tmp/WhiteSur-icon-theme
+/tmp/WhiteSur-icon-theme/install.sh -d "$HOME/.local/share/icons"</pre>
+  </div>
+  <p>
+    Then select the themes. These commands are run as your user, not with
+    <code>sudo</code>:
+  </p>
+  <div class="code">
+    <div class="code-label">shell · user session</div>
+    <pre>gsettings set org.gnome.desktop.interface gtk-theme 'EasySur-Light'
+gsettings set org.gnome.desktop.interface icon-theme 'WhiteSur-light'
+gsettings set org.gnome.desktop.interface color-scheme 'default'</pre>
+  </div>
+  <p class="footnote">
+    Log out and back in if an application keeps the old theme. GTK4/libadwaita
+    applications deliberately ignore GTK themes; that is upstream behaviour,
+    not a broken install. The Pantheon apps, Files, Terminal, and Settings pick
+    up EasySur correctly. These are user-level installs; if the greeter or Gala
+    does not see them, copy the same folders to <code>/usr/share/themes</code>
+    and <code>/usr/share/icons</code> with <code>sudo</code> and log out again.
+  </p>
+
+  <h2>8.3 Podium: a Launchpad-style launcher</h2>
+  <p>
+    Podium is a small Wayland launcher that shows a grid of applications, like
+    Launchpad. It is optional, but it is the piece that makes Pantheon feel
+    familiar. Install it from its GitHub release with the upstream script; the
+    script verifies the release checksum and installs into
+    <code>~/.local</code>.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · user, no sudo</div>
+    <pre>curl -fsSL -o /tmp/podium-install.sh \
+  https://raw.githubusercontent.com/amonisachicken/podium/main/install.sh
+
+# Read it before running it — it is short and user-local
+less /tmp/podium-install.sh
+sh /tmp/podium-install.sh
+
+# The launcher lands in ~/.local/bin
+~/.local/bin/podium-launcher --help 2>/dev/null || true</pre>
+  </div>
+  <p>
+    Podium installs a desktop entry, icons, and an autostart service. To open it
+    from the keyboard, add a custom shortcut in Pantheon Settings → Keyboard →
+    Custom Shortcuts with the command:
+  </p>
+  <div class="code">
+    <div class="code-label">custom shortcut command</div>
+    <pre>podium-launcher toggle</pre>
+  </div>
+  <p class="footnote">
+    Podium is Wayland-only. It works in the Pantheon Wayland session and does
+    nothing useful in an X11 session. If it does not appear, confirm
+    <code>echo $XDG_SESSION_TYPE</code> says <code>wayland</code> and that
+    <code>~/.local/bin</code> is in your <code>PATH</code>.
+  </p>
+
+  <h2>8.4 Make it feel like macOS</h2>
+  <p>
+    These settings are cosmetic but high-impact: traffic-light buttons on the
+    left, natural scrolling, tap-to-click, a 12-hour clock, and a dock that does
+    not hide.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · user session</div>
+    <pre># Window buttons on the left, like macOS
+gsettings set org.gnome.desktop.wm.preferences button-layout \
+  'close,minimize,maximize:'
+
+# Trackpad
+gsettings set org.gnome.desktop.peripherals.touchpad natural-scroll true
+gsettings set org.gnome.desktop.peripherals.touchpad tap-to-click true
+gsettings set org.gnome.desktop.peripherals.touchpad \
+  two-finger-scrolling-enabled true
+
+# Top-panel clock
+gsettings set io.elementary.desktop.wingpanel.datetime clock-format '12h'
+gsettings set io.elementary.desktop.wingpanel.datetime clock-show-date false
+
+# Dock: always visible, 64 px icons
+gsettings set io.elementary.dock autohide-mode 'never'
+gsettings set io.elementary.dock icon-size 64</pre>
+  </div>
+  <p>
+    Pantheon’s own Settings app covers the rest: appearance, dock, keyboard
+    shortcuts, and displays. There is no need to install a third-party “tweaks”
+    binary; the few settings that matter are exposed through
+    <code>gsettings</code>.
+  </p>
+
+  <h2>8.5 HiDPI on a 227 PPI panel</h2>
+  <p>
+    This is the one place where Pantheon asks for a compromise. It supports
+    integer scaling only. At <strong>2×</strong>, the 2560×1600 panel behaves
+    like 1280×800: crisp, but with less workspace. At <strong>1×</strong> the
+    text is too small for most people.
+  </p>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:25%">Desktop</th><th>Recommended</th><th>Trade-off</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Pantheon</td><td>2× (Settings → Displays)</td><td>Crisp; effective 1280×800. Optional text scaling 1.05–1.1 if you want it larger.</td></tr>
+      <tr><td>KDE Plasma</td><td>150%</td><td>More workspace; some XWayland apps need a scale-factor override.</td></tr>
+      <tr><td>GNOME</td><td>200% + text-scaling 0.85</td><td>Sharp, but the text-scaling compromise is fiddly.</td></tr>
+    </tbody>
+  </table>
+  <div class="code">
+    <div class="code-label">shell · optional text scaling in Pantheon</div>
+    <pre>gsettings set org.gnome.desktop.interface text-scaling-factor 1.05</pre>
+  </div>
+  <p>
+    If you use 150% scaling (KDE), set Firefox’s
+    <code>layout.css.devPixelsPerPx</code> to <code>1.5</code> and launch
+    Electron apps with <code>--force-device-scale-factor=1.5</code>. At 2×,
+    leave both alone. For external 4K displays, use per-display scaling rather
+    than a global factor.
+  </p>
+
+  <h2>8.6 If LightDM or Pantheon misbehaves</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:29%">Symptom</th><th>Check / fix</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Greeter loop or black screen</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>; log in; <code>systemctl status lightdm</code>; <code>journalctl -u lightdm -b</code>.</td></tr>
+      <tr><td>No Pantheon session in the menu</td><td><code>ls /usr/share/wayland-sessions/</code>; confirm <code>pantheon-wayland.desktop</code> exists and the config points to it.</td></tr>
+      <tr><td>Login succeeds, desktop is blank</td><td>Check <code>~/.xsession-errors</code> and <code>journalctl --user -b</code>; a broken Gala/extension can prevent the session from starting.</td></tr>
+      <tr><td>Icons missing or wrong</td><td><code>gtk-update-icon-cache -f -t ~/.local/share/icons/WhiteSur-light</code>; log out/in.</td></tr>
+      <tr><td>Theme only partly applied</td><td>GTK4/libadwaita ignores GTK themes by design; check a GTK3 app such as Files or Terminal.</td></tr>
+      <tr><td>Podium does nothing</td><td>Confirm Wayland, <code>~/.local/bin</code> in PATH, and the autostart service is running: <code>pgrep -af podium</code>.</td></tr>
+    </tbody>
+  </table>
+  <p class="footnote">
+    If LightDM cannot start at all, re-enable the previous display manager
+    (<code>sudo systemctl enable gdm</code> or <code>sudo systemctl enable sddm</code>)
+    and disable LightDM. You can keep the Pantheon packages installed and return
+    to them later.
+  </p>
+
+  <h2>8.7 Desktop sign-off</h2>
+  <ul class="check">
+    <li>LightDM starts and the Pantheon Wayland session logs in.</li>
+    <li>Window buttons are on the left; the dock stays visible.</li>
+    <li>EasySur-Light and WhiteSur-light are selected in Settings.</li>
+    <li>Podium opens from the app menu or the custom shortcut.</li>
+    <li>The display is at 2× (or you have chosen KDE at 150%).</li>
+    <li>A reboot returns to the same session without a greeter loop.</li>
+  </ul>
+</section>

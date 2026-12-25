@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# macbook-terminal-run — 把 CLI 应用放进终端窗口启动。
+# Podium 不处理 .desktop 的 Terminal=true，因此 CLI 条目需要显式包一层终端。
+set -euo pipefail
+
+[ "$#" -gt 0 ] || exit 0
+
+term="${MACBOOK_TERMINAL:-io.elementary.terminal}"
+if ! command -v "$term" >/dev/null 2>&1; then
+  for candidate in io.elementary.terminal alacritty foot kitty xterm; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      term="$candidate"
+      break
+    fi
+  done
+fi
+command -v "$term" >/dev/null 2>&1 || exit 127
+
+case "$(basename "$term")" in
+  io.elementary.terminal|pantheon-terminal)
+    exec "$term" -x "$(printf '%q ' "$@")"
+    ;;
+  foot|alacritty|kitty|xterm)
+    exec "$term" -e "$@"
+    ;;
+  *)
+    exec "$term" "$@"
+    ;;
+esac

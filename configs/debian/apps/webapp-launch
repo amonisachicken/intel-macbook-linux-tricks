@@ -1,0 +1,12 @@
+#!/bin/sh
+# webapp-launch — 以 Chromium 应用窗口打开 URL（PWA runtime，无地址栏/标签页）。
+# 用法: webapp-launch <url> [browser flags...]
+url=${1:?usage: webapp-launch <url> [browser flags...]}
+shift
+for b in chromium chromium-browser google-chrome-stable google-chrome; do
+  if command -v "$b" >/dev/null 2>&1; then
+    exec setsid "$b" --app="$url" "$@"
+  fi
+done
+command -v notify-send >/dev/null 2>&1 && notify-send "Web app" "未找到 Chromium 系浏览器"
+exit 1

@@ -1,0 +1,69 @@
+# Pantheon-wave — 从当前壁纸 osx_hero_2x.jpg 取色生成
+# 背景 #0b2b45 = 壁纸深蓝 (k-means 主色 #092a4e) 与青绿暗部 (#174963) 的融合
+# 强调色取自同一张壁纸的翡翠绿 (H≈166) / 青 (H≈203) / 深蓝 (H≈253)
+
+[colors.primary]
+background = '#0b2b45'
+foreground = '#d5dde3'
+
+[colors.cursor]
+text   = '#0b2b45'
+cursor = '#6bd8de'
+
+[colors.vi_mode_cursor]
+text   = '#0b2b45'
+cursor = '#e2a8db'
+
+[colors.selection]
+text       = '#eaf2f4'
+background = '#1a4f5e'
+
+[colors.normal]
+black   = '#455567'
+red     = '#e57e71'
+green   = '#49c297'
+yellow  = '#d7b85e'
+blue    = '#669fd9'
+magenta = '#c983c3'
+cyan    = '#5dc3ca'
+white   = '#bfc7d0'
+
+[colors.bright]
+black   = '#667d94'
+red     = '#fba496'
+green   = '#86ddb7'
+yellow  = '#ebd591'
+blue    = '#90bfef'
+magenta = '#e2a8db'
+cyan    = '#92dee1'
+white   = '#eff4f9'
+
+[colors.dim]
+black   = '#253e54'
+red     = '#6d5059'
+green   = '#276f6a'
+yellow  = '#676a50'
+blue    = '#345f88'
+magenta = '#60537e'
+cyan    = '#306f81'
+white   = '#5c7184'
+
+[colors.search.matches]
+foreground = '#0b2b45'
+background = '#d7b85e'
+
+[colors.search.focused_match]
+foreground = '#0b2b45'
+background = '#6bd8de'
+
+[colors.footer_bar]
+foreground = '#d5dde3'
+background = '#0a2135'
+
+[colors.hints.start]
+foreground = '#0b2b45'
+background = '#49c297'
+
+[colors.hints.end]
+foreground = '#0b2b45'
+background = '#669fd9'

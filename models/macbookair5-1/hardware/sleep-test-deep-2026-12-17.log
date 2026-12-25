@@ -1,0 +1,55 @@
+# MacBookAir5,1 — CachyOS deep S3 长睡眠（2026-12-17）
+# 合盖 17:04:09 → 开盖 20:36:52；PM: suspend entry (deep) 17:04:10 → exit 20:36:52（3h32m42s）。
+# 唤醒后 LightDM/Pantheon、Wi-Fi、蓝牙、音频、摄像头、bcm5974、wl 恢复，failed_units=0。
+# 日志中未见 AC 插拔事件，pre/post 都是 ADP1_online=0；但电池 charge_now 2,814,000→3,033,000 µAh、capacity 57→61，
+# 结果异常，不能据此计算 S3 耗电（可能是电量计校准或中途接电，需控电重测确认）。
+# 临时 systemd-sleep 记录钩子已在取回日志后删除；Wi-Fi 地址行已省略。
+
+===== pre suspend 2026-12-17 17:04:10 CST epoch=1797498250 =====
+action=pre
+uptime=289.11
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=57
+  charge_now=2814000
+  charge_full=3933000
+  charge_full_design=5000000
+  voltage_now=7733000
+  cycle_count=55
+ADP1_online=0
+wakealarm=
+lid=state:      closed
+
+===== post resume 2026-12-17 20:36:53 CST epoch=1797511013 =====
+action=post
+uptime=13051.91
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=61
+  charge_now=3033000
+  charge_full=3933000
+  charge_full_design=5000000
+  voltage_now=7678000
+  cycle_count=55
+ADP1_online=0
+wakealarm=
+lid=state:      open
+lightdm=active
+hci0=present
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel PantherPoint HDMI;
+video=/dev/video0 /dev/video1
+bcm5974=1
+wl_loaded=yes
+failed_units=0
+
+===== journal notes =====
+Dec 17 17:04:09 cachyos-macbook-air systemd-logind: Lid closed.
+Dec 17 17:04:09 cachyos-macbook-air systemd-logind: Suspending...
+Dec 17 17:04:10 cachyos-macbook-air kernel: PM: suspend entry (deep)
+Dec 17 20:36:52 cachyos-macbook-air kernel: PM: suspend exit
+Dec 17 20:36:52 cachyos-macbook-air systemd-logind: Lid opened.
+Dec 17 20:36:53 cachyos-macbook-air systemd-logind: Operation 'suspend' finished.

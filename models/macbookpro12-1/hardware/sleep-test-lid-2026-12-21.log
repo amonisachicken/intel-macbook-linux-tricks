@@ -1,0 +1,106 @@
+# MacBookPro12,1 第二台 — 合盖 deep S3 睡眠测试（2026-12-21）
+#
+# 机器：CachyOS 7.3.9-1-cachyos；mem_sleep=s2idle [deep]；cmdline 含 mem_sleep_default=deep。
+# 条件：AC 未接（ADP1_online=0）；仅 WiFi Home_5G（5 GHz）；LID0 唤醒源 disabled；
+#   无 RTC wakealarm；无 WakeSystem=yes timer；WoWLAN disabled。
+# 方法：用户合盖触发 suspend；临时 systemd-sleep hook 在 suspend 边界记录 pre/post；
+#   唤醒后人工复查网络、DNS、服务与设备。钩子已在取回日志后删除。
+# 结果：PM: suspend entry (deep) 22:13:33 -> PM: suspend exit 22:39:11；
+#   单次 suspend，共 25m38s；suspend_stats success=1、fail=0；未重启（同一 boot，22:00）。
+# 恢复：Home_5G 5 GHz 重新关联（5745 MHz，信号约 -45 dBm，rx 400 Mbit/s）；
+#   DNS 仍锁定 Global 180.76.76.76 / 8.8.8.8、无 per-link DNS；NTP 已同步；
+#   LightDM active；/dev/video0、bcm5974、btusb/hci0、CS4208 + Broadwell HDMI codec 均在；
+#   systemctl --failed 为空；图形会话仍在。唤醒后有 Pantheon/GTK 的 UI 警告，未见内核
+#   suspend 失败或 failed unit。
+# 唤醒：LID0 保持 disabled，开盖本身不会唤醒；本次为人工唤醒（电源键等其它唤醒源）。
+# 电量：pre/post 30% -> 29%；charge_now 1911000 -> 1847000 uAh（-64 mAh）；
+#   voltage_now 11748000 -> 11790000 uV；charge_full 2863000；设计 6559000；298 循环；
+#   AC 全程 offline。Service Battery 下 BMS 读数不稳定：22:40:58 再次读到
+#   charge_now=1862000、voltage_now=11800000，所以不能据此计算精确睡眠功耗。
+# 注：本次只有 25m38s，是合盖中等长度验证；随后的过夜测试 13h05m48s 见
+# sleep-test-long-2026-12-21.log。
+# 只保留睡眠相关字段；未保存 IP / 会话 ID / 序列号 / MAC。
+
+===== pre suspend 2026-12-21 22:13:33 CST epoch=1797862413 =====
+action=pre
+uptime=758.00
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=30
+  charge_now=1911000
+  charge_full=2863000
+  charge_full_design=6559000
+  voltage_now=11748000
+  cycle_count=298
+ADP1_online=0
+wakealarm=
+lid=state:      closed
+lid_wakeup=LID0	  S4	*disabled  platform:PNP0C0D:00
+lightdm=active
+failed_units=0
+wifi=wlan0:wifi:unmanaged:
+wifi_link=
+bt=present
+bcm5974=1
+video=/dev/video0 
+audio_codecs=Codec: Cirrus Logic CS4208;Codec: Intel Broadwell HDMI;
+suspend_stats_success=0
+suspend_stats_fail=0
+sessions=2
+inhibitors=;1 inhibitors listed.;
+
+===== post suspend 2026-12-21 22:39:11 CST epoch=1797863951 =====
+action=post
+uptime=2296.61
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=29
+  charge_now=1847000
+  charge_full=2863000
+  charge_full_design=6559000
+  voltage_now=11979000
+  cycle_count=298
+ADP1_online=0
+wakealarm=
+lid=state:      open
+lid_wakeup=LID0	  S4	*disabled  platform:PNP0C0D:00
+lightdm=active
+failed_units=0
+wifi=wlan0:wifi:unmanaged:
+wifi_link=
+bt=present
+bcm5974=1
+video=/dev/video0 
+audio_codecs=Codec: Cirrus Logic CS4208;Codec: Intel Broadwell HDMI;
+suspend_stats_success=1
+suspend_stats_fail=0
+sessions=2
+
+===== 唤醒后人工复查 2026-12-21 22:39:59 / 22:40:58 =====
+wifi=wlan0:wifi:connected:Home_5G
+wifi_link=SSID: Home_5G  freq: 5745.0  signal: -45 dBm  rx bitrate: 400.0 MBit/s
+dns=Global 180.76.76.76 8.8.8.8; Link (wlan0) empty（无 per-link DNS）
+ntp=System clock synchronized: yes; NTP service: active
+lightdm=active
+failed_units=0
+apple-bt-recover=active
+hci0=present
+video=/dev/video0
+bcm5974=1
+modules=brcmfmac / brcmfmac_wcc / btusb / bcm5974
+audio_codecs=Codec: Cirrus Logic CS4208; Codec: Intel Broadwell HDMI
+battery_22:40:58=BAT0  status=Discharging  capacity=29
+  charge_now=1862000  voltage_now=11800000
+AC=offline（ADP1_online=0）
+
+===== 内核 suspend 日志 =====
+Dec 21 22:13:33 owner-macbook-pro kernel: PM: suspend entry (deep)
+Dec 21 22:39:11 owner-macbook-pro kernel: Restarting tasks: Starting
+Dec 21 22:39:11 owner-macbook-pro kernel: Restarting tasks: Done
+Dec 21 22:39:11 owner-macbook-pro kernel: PM: suspend exit
+
+/sys/power/suspend_stats：success=1，fail=0，last_failed_errno=0，last_failed_dev 为空。

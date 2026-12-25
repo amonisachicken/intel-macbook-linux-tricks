@@ -1,0 +1,6 @@
+/* intel-macbook-linux-tricks: Pantheon Files pathbar */
+/* Pantheon Files：缩短顶部地址栏，右侧留白用于拖动窗口。
+   由 intel-macbook-linux-tricks 注入，系统级生效。 */
+entry.pathbar {
+  margin-right: 320px;
+}

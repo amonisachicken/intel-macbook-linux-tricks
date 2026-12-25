@@ -1,0 +1,20 @@
+pkgname=pantheon-camera-v4l2
+pkgver=9.0.0
+pkgrel=3
+pkgdesc="Pantheon Camera with model-aware v4l2src preview for facetimehd (x86-64-v2 build)"
+arch=('x86_64')
+url="https://github.com/elementary/camera"
+license=('GPL-3.0-or-later')
+depends=(dconf glib2 glibc gstreamer gst-plugins-base gst-plugins-base-libs gst-plugins-good gst-plugin-gtk4 gtk4 hicolor-icon-theme libcanberra libgee granite7)
+makedepends=(meson ninja vala)
+provides=('pantheon-camera')
+conflicts=('pantheon-camera')
+source=('pantheon-camera-9.0.0.tar.gz')
+sha256sums=('25b0cbe415b1420f33d778719098d297d3d9c99853e6b5c034b60ced5c456ada')
+build() {
+  arch-meson pantheon-camera-9.0.0 build
+  ninja -C build
+}
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

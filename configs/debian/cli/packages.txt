@@ -1,0 +1,34 @@
+# Debian CLI packages for legacy-macbook-revived (P0).
+# 源：intel-macbook-linux-tricks/scripts/cachyos/install-cli-tools.sh
+# 本阶段剔除 nvme-cli、btrfs-progs（本机 SATA + ext4）。
+# bottom 在 Debian 13 不存在，用 btop 替代。
+htop
+btop
+neovim
+nethogs
+tmux
+bat
+7zip
+ripgrep
+fd-find
+fzf
+jq
+eza
+duf
+lsof
+sysstat
+pciutils
+usbutils
+lm-sensors
+smartmontools
+linux-cpupower
+exfatprogs
+udisks2
+ethtool
+bind9-dnsutils
+gh
+powertop
+zsh
+zsh-syntax-highlighting
+zsh-autosuggestions
+fastfetch

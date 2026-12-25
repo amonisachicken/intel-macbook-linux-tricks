@@ -1,0 +1,9 @@
+component	status	file	linux_target	source	sha256	note
+wifi	yes		brcm/brcmfmac4350c2-pcie.bin	linux-firmware	-	BCM4350C2（2016/2017 13"、15"）；linux-firmware 已含
+bluetooth	ref	BCM4350-MiniDriver-uart.hex	brcm/BCM-0a5c-XXXX.hcd	macOS /usr/share/firmware/bluetooth	e8a603335f39af16786b08ec64c0804b3e58c266ae0627301e64b8262a3fd1cd	参考用；Apple BCM4350 走内置 ROM，通常不需要 .hcd
+bluetooth	ref	BCM4350-Updater.hex	brcm/BCM-0a5c-XXXX.hcd	macOS /usr/share/firmware/bluetooth	76d0d847e0261b2b1f9095d9885bf27dd6ea6ebe39291c186002b6e02a35c3c2	参考用；Apple BCM4350 走内置 ROM，通常不需要 .hcd
+bluetooth-advice	info				-	BCM4350C0：内核 8250_dw + hci_uart 即可，切勿安装 bcm4350-firmware 的 C5 hcd
+camera	yes	facetimehd/firmware.bin	facetimehd/firmware.bin	10.14.6 kext / 13.6.5 SystemKernelExtensions.kc（同哈希）	240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330	BCM1570 1.57.00；1,417,220 字节；13.6.5 KC 内 AppleCameraInterface 7.13.0 已复验同哈希
+camera-driver	info				-	CachyOS 内核默认未启用 facetimehd；需 DKMS，成功率视内核版本而定
+t2	ok				-	无 T2，标准 Linux 驱动栈可用
+unit-2	info			-	-	第二台 macOS 13.6.5（原装 Apple SSD，FileVault On，电池 568 循环）：EFI 526.0.0.0.0 / SMC 2.43f11 / Wi-Fi 7.77.111.1 / 蓝牙 v134 c5628；全量备份说明见 macos-only/macos-13.6.5/README.md

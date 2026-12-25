@@ -1,0 +1,9 @@
+# MacBookPro11,5 — FaceTime HD / facetimehd 抓帧测试（2026-12-18）
+#
+# 系统：CachyOS 7.3.9-1-cachyos；facetimehd-dkms 0.7.2 + facetimehd-data 5.1.5769-2；
+# 固件 5.60.0（SHA256 240ef2e9…4330，仓库既有）；设备 /dev/video0。
+# 方法：v4l2-ctl --set-fmt-video=width=1280,height=720,pixelformat=YUYV
+#   --stream-mmap --stream-count=1 --stream-to=…；只测 Y 平面统计后删除图像文件。
+# 结果：1,843,200 字节（1280×720 YUYV）；Y 均值 105.6，标准差 40.8，min 7 / max 248，
+#   >10 的像素占 100%——不是黑帧/全白帧。
+# 结论：摄像头驱动、固件和 v4l2 抓帧可用；Pantheon Camera 应用内画面待人工确认。

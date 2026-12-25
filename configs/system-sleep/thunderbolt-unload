@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# 仅在 s2idle 时卸载 thunderbolt，恢复后重新加载。
+#
+# s2idle：thunderbolt 驱动会访问不存在的 switch，tb_cfg_read 超时把唤醒拖到 30s+；
+#          卸载后可避开 tb_resume_noirq。
+# deep：  S3 会切断 Thunderbolt PCIe 层级；提前卸载驱动会让 host router 停在
+#          D3cold，post 阶段 probe 失败（-EINVAL）。因此 deep 下保持驱动加载。
+set -u
+
+mode="$(cat /sys/power/mem_sleep 2>/dev/null || true)"
+logger -t thunderbolt-sleep "hook=$1 mode=$mode"
+
+case "${1:-}" in
+  pre)
+    if printf '%s\n' "$mode" | grep -q '\[s2idle\]'; then
+      touch /run/thunderbolt-sleep.active
+      modprobe -r thunderbolt 2>/dev/null || true
+    fi
+    ;;
+  post)
+    if [ -e /run/thunderbolt-sleep.active ]; then
+      modprobe thunderbolt 2>/dev/null || true
+      rm -f /run/thunderbolt-sleep.active
+    fi
+    ;;
+esac

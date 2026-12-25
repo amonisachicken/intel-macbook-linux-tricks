@@ -1,0 +1,55 @@
+# MacBookAir7,2 第二台（Early 2015）— deep 合盖长睡眠测试（2026-12-18 → 2026-12-19）
+#
+# 条件：AC 未接；仅 WiFi Home_5G (5 GHz)；mem_sleep=deep；无 RTC wakealarm；
+#   WoWLAN disabled；无 WakeSystem=yes timer；由临时 systemd-sleep hook 记录 pre/post。
+# 结果：Lid closed 2026-12-18 22:11:39 → PM: suspend entry (deep) 22:11:40；
+#       Lid opened 2026-12-19 10:34:20 → PM: suspend exit 10:34:20；
+#       单次 suspend，共 12h22m40s；内核 suspend_stats success=1，失败计数全为 0。
+# 电池：capacity 78 → 78%；charge_now 5654000 → 5648000 uAh（-6 mAh）；
+#       voltage_now 7317000 → 7197000 uV；AC 全程 offline。
+#       唤醒后 50 秒内（有系统活动）charge_now 又变到 5630000 uAh，说明 BMS 更新有延迟；
+#       这组数据不能作为精确睡眠功耗，只确认电量读数没有明显下降。
+# 恢复：wlan0 重连 Home_5G 5745 MHz；蓝牙控制器 powered；/dev/video0、bcm5974、CS4208、
+#       LightDM 与原图形会话均在；用户 portal 服务均为 active，系统无 failed unit。
+#       唤醒日志有 wpa_supplicant bgscan 提示与 lightdm-greeter 退出时的
+#       xdg-desktop-portal-gtk 启动失败；用户会话的 portal 服务正常。
+# 注：hook 的 pre/post 在 suspend 边界采样，wifi 字段为空；唤醒后手动复查已重新关联。
+#
+# 原始 hook 输出：
+
+===== pre suspend 2026-12-18 22:11:40 CST epoch=1797603100 =====
+uptime=96.02 285.08
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+BAT0:
+  status=Discharging
+  capacity=78
+  charge_now=5654000
+  charge_full=7496000
+  charge_full_design=7200000
+  voltage_now=7317000
+  cycle_count=49
+ADP1_online=0
+
+LID0=state:      closed
+
+wakealarm=
+wifi=
+===== post suspend 2026-12-19 10:34:20 CST epoch=1797647660 =====
+uptime=44656.71 309.19
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+BAT0:
+  status=Discharging
+  capacity=78
+  charge_now=5648000
+  charge_full=7496000
+  charge_full_design=7200000
+  voltage_now=7197000
+  cycle_count=49
+ADP1_online=0
+
+LID0=state:      open
+
+wakealarm=
+wifi=

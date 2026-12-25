@@ -1,0 +1,29 @@
+component	status	path	linux_target	source	sha256	note
+EFI	ref	efi/EFI	-	/tmp/mac-fw-efi.BakGwR/EFI	-	EFI 分区全部内容（含 APPLE/EXTENSIONS/Firmware.scap）（15M）
+Firmware-standalone-i386.scap	ref	efi/Firmware-standalone-i386.scap	-	/usr/standalone/i386/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	root 卷上的 EFI/SMC 固件更新胶囊（与 ESP 上的可能相同）
+standalone-firmware	missing	standalone-firmware	-	/usr/standalone/firmware	-	源目录不存在
+usr-share-firmware	missing	usr-share-firmware	-	/usr/share/firmware	-	源目录不存在
+IO80211Family.kext	ref	kexts/IO80211Family.kext	brcmsmac / brcmfmac / b43	/System/Library/Extensions/IO80211Family.kext	-	Wi-Fi 固件容器：含 AppleAirPortBrcm43224、AirPortBrcm4331、AirPortBrcm4360、Atheros（14M）
+IOBluetoothFamily.kext	ref	kexts/IOBluetoothFamily.kext	btusb	/System/Library/Extensions/IOBluetoothFamily.kext	-	蓝牙栈与 Broadcom USB transport；BCM2070 走芯片 ROM（4.6M）
+AppleHDA.kext	ref	kexts/AppleHDA.kext	snd-hda-codec-cs420x	/System/Library/Extensions/AppleHDA.kext	-	HDA 音频 layout/Platforms 资源（2.9M）
+AppleCameraInterface.kext	ref	kexts/AppleCameraInterface.kext	uvcvideo（USB UVC 机型不用）	/System/Library/Extensions/AppleCameraInterface.kext	-	FaceTime HD/BCM1570 驱动壳；USB UVC 机型不需要（156K）
+AppleUSBVideoSupport.kext	missing	kexts/AppleUSBVideoSupport.kext	uvcvideo（参考）	/System/Library/Extensions/AppleUSBVideoSupport.kext	-	源目录不存在
+AppleUSBMultitouch.kext	ref	kexts/AppleUSBMultitouch.kext	bcm5974	/System/Library/Extensions/AppleUSBMultitouch.kext	-	触控板驱动（bcm5974 参考）（560K）
+AppleUSBTopCase.kext	ref	kexts/AppleUSBTopCase.kext	hid-apple	/System/Library/Extensions/AppleUSBTopCase.kext	-	键盘/触控板 TopCase 驱动（参考）（728K）
+AppleSMC.kext	ref	kexts/AppleSMC.kext	applesmc	/System/Library/Extensions/AppleSMC.kext	-	SMC 驱动；SMC 固件本身在 EFI capsule/SMC 芯片，不是独立文件（120K）
+AppleBluetoothMultitouch.kext	ref	kexts/AppleBluetoothMultitouch.kext	-	/System/Library/Extensions/AppleBluetoothMultitouch.kext	-	蓝牙触控板（参考）（192K）
+NVDAStartup.kext	ref	kexts/NVDAStartup.kext	nouveau（参考）	/System/Library/Extensions/NVDAStartup.kext	-	NVIDIA 启动驱动；VBIOS 在 GPU ROM/EFI，不在文件系统（64K）
+NVDANV50Hal.kext	ref	kexts/NVDANV50Hal.kext	nouveau（参考）	/System/Library/Extensions/NVDANV50Hal.kext	-	NV50 代硬件抽象层（GeForce 320M）（3.2M）
+NVDAResman.kext	ref	kexts/NVDAResman.kext	nouveau（参考）	/System/Library/Extensions/NVDAResman.kext	-	NVIDIA 资源管理器（2.7M）
+GeForce.kext	ref	kexts/GeForce.kext	nouveau（参考）	/System/Library/Extensions/GeForce.kext	-	NVIDIA GeForce 驱动（1.1M）
+IOPlatformPluginFamily.kext	ref	kexts/IOPlatformPluginFamily.kext	-	/System/Library/Extensions/IOPlatformPluginFamily.kext	-	平台电源管理插件（参考）（1.4M）
+found:Firmware.scap	ref	found/usr/standalone/i386/Firmware.scap	-	/usr/standalone/i386/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	兜底搜索结果
+applehda-layout99	ref	applehda/layout99.xml	snd-hda-codec-cs420x	/System/Library/Extensions/AppleHDA.kext/Contents/Resources/layout99.xml.zlib	ed299355312b7277b5951ece07081105e829a27f9dea4fe77de098f76a67c105	解压后的 HDA 配置（CS4206, layout99）
+applehda-Platforms	ref	applehda/Platforms.xml	snd-hda-codec-cs420x	/System/Library/Extensions/AppleHDA.kext/Contents/Resources/Platforms.xml.zlib	5da6a65a73b41b3a5492871e3ba1147c9799cb779e977cfd904211f3f8f02621	解压后的 HDA 配置（CS4206, layout99）
+info	info	info	-	system_profiler/ioreg/kextstat	-	硬件与驱动信息快照
+smc-firmware	ref	efi/EFI/APPLE/EXTENSIONS/Firmware.scap	-	EFI capsule	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	SMC 载荷封装在 EFI 固件更新胶囊内，没有独立 SMC 固件文件
+gpu-vbios	none		nouveau	GPU VBIOS	-	VBIOS 在 GPU ROM/EFI 中，用户态无独立文件
+ssd-firmware	none		-	APPLE SSD SM128C	-	SSD 控制器固件不可从 macOS 用户态提取
+battery-firmware	none		-	bq20z451	-	电量计固件不可从 macOS 用户态提取
+camera-firmware	none		uvcvideo	USB UVC camera	-	UVC 摄像头固件在设备内，磁盘上无独立文件
+bluetooth-firmware	ref	kexts/IOBluetoothFamily.kext	btusb	Broadcom USB BT	-	USB Broadcom 蓝牙通常走芯片 ROM；macOS 没有 .hcd 文件

@@ -1,0 +1,62 @@
+<!-- ======================================================================
+     APPENDIX B — SOURCES AND FURTHER READING
+     ====================================================================== -->
+
+<section class="appendix" id="appB">
+  <div class="chapter-kicker">Appendix B</div>
+  <h1>Sources and further reading</h1>
+  <p class="lede">
+    Every technical claim in this guide is either from the reference install or
+    from one of the public sources below. Links were checked in December 2026.
+    If a URL moves, search the project name; none of these are obscure.
+  </p>
+
+  <h2>B.1 CachyOS</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:38%">Source</th><th>Used for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="https://cachyos.org/download/">cachyos.org/download</a></td><td>Official ISO, checksum, signature, mirrors, torrent.</td></tr>
+      <tr><td><a href="https://wiki.cachyos.org/installation/installation_prepare/">Installation requirements &amp; USB preparation</a></td><td>System requirements, balenaEtcher/Rufus/dd, USB guidance.</td></tr>
+      <tr><td><a href="https://wiki.cachyos.org/installation/boot_managers/">Boot managers</a></td><td>Limine/GRUB/systemd-boot/rEFInd trade-offs.</td></tr>
+      <tr><td><a href="https://wiki.cachyos.org/configuration/boot_manager_configuration/">Boot manager configuration</a></td><td>Limine <code>/etc/default/limine</code>, <code>limine-mkinitcpio</code>, default entry.</td></tr>
+      <tr><td><a href="https://wiki.cachyos.org/configuration/post_install_setup/">Post-install setup</a></td><td>Updates, firewall, filesystem and maintenance context.</td></tr>
+      <tr><td><a href="https://wiki.cachyos.org/features/cachy_chroot/">cachy-chroot</a></td><td>Entering an existing install from the live USB for repairs.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>B.2 Hardware drivers and desktop components</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:38%">Source</th><th>Used for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="https://github.com/davidjo/snd_hda_macbookpro">davidjo/snd_hda_macbookpro</a></td><td>CS8409 audio driver, upstream README, kernel 6.17+ support.</td></tr>
+      <tr><td><a href="https://aur.archlinux.org/packages/snd-hda-macbookpro-dkms-git">AUR: snd-hda-macbookpro-dkms-git</a></td><td>Packaging and DKMS integration used in §7.3.</td></tr>
+      <tr><td><a href="https://github.com/linux-on-mac/mbpfan">linux-on-mac/mbpfan</a></td><td>Fan daemon and configuration format used in §7.7.</td></tr>
+      <tr><td><a href="https://github.com/rvaiya/keyd">rvaiya/keyd</a></td><td>Key remapping syntax and service used in §7.6.</td></tr>
+      <tr><td><a href="https://archlinux.org/groups/x86_64/pantheon/">Arch Linux: pantheon group</a></td><td>Package list for the Pantheon desktop.</td></tr>
+      <tr><td><a href="https://github.com/vinceliuice/WhiteSur-icon-theme">vinceliuice/WhiteSur-icon-theme</a></td><td>Icon theme source and installer options.</td></tr>
+      <tr><td><a href="https://github.com/amonisachicken/easysur-gtk-theme">amonisachicken/easysur-gtk-theme</a></td><td>EasySur GTK theme and release archive.</td></tr>
+      <tr><td><a href="https://github.com/amonisachicken/podium">amonisachicken/podium</a></td><td>Podium launcher and user-local install script.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>B.3 Platform background</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:38%">Source</th><th>Used for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="https://github.com/Dunedan/mbp-2016-linux">Dunedan/mbp-2016-linux</a></td><td>Community notes on 2016/2017 MacBook Pro Linux support; useful background, not a step-by-step.</td></tr>
+      <tr><td><a href="https://wiki.t2linux.org/">t2linux wiki</a></td><td>Why T2 machines are different and out of scope for this guide.</td></tr>
+      <tr><td><a href="https://wiki.archlinux.org/title/Arch_User_Repository">Arch Wiki: AUR</a></td><td>What the AUR is and how to review a PKGBUILD.</td></tr>
+      <tr><td><a href="https://wiki.archlinux.org/title/Snapper">Arch Wiki: Snapper</a></td><td>Snapshot and rollback concepts.</td></tr>
+      <tr><td><a href="https://wiki.archlinux.org/title/Bluetooth">Arch Wiki: Bluetooth</a></td><td>BlueZ, pairing, and audio background.</td></tr>
+      <tr><td><a href="https://rufus.ie/">Rufus</a> / <a href="https://etcher.balena.io/">balenaEtcher</a></td><td>Windows/macOS USB writing tools.</td></tr>
+      <tr><td><a href="https://flathub.org/">Flathub</a></td><td>Optional application source; not required by this guide.</td></tr>
+    </tbody>
+  </table>
+
+</section>

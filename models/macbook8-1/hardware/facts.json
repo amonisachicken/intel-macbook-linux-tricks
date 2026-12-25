@@ -1,0 +1,81 @@
+{
+  "status" : "partial",
+  "collector" : {
+    "name" : "Intel Mac 机型适配实用工具",
+    "version" : "1.0.3",
+    "bundle_id" : "dev.macbookrevived.collector"
+  },
+  "warnings" : [
+    "BCM1570 摄像头固件未通过项目已验证的 5.60.0（S2ISP 1.57.00）哈希校验（实际 SHA-256：504fcf1565bf10d61b31a12511226ae51991fb55d480f82de202a2f7ee9c966e）。本包保留该文件仅供排查，装机时请优先使用已验证的 1.57.00，不要直接替换。"
+  ],
+  "collected_at" : "2026-12-25T01:39:46+13:00",
+  "firmware" : {
+    "bluetooth" : {
+      "status" : "not_required",
+      "note" : "蓝牙由内核\/UART\/USB 驱动；不要从 macOS 复制 .hex\/.dfu\/.hcd"
+    },
+    "wifi_t2" : {
+      "status" : "not_applicable",
+      "requested_files_line" : null,
+      "files" : [
+
+      ],
+      "note" : null
+    },
+    "facetimehd" : {
+      "status" : "collected-unverified",
+      "known_hash" : false,
+      "source" : "\/System\/Library\/Extensions\/AppleCameraInterface.kext\/Contents\/MacOS\/AppleCameraInterface 的 __DATA,ISP_FIRMWARE 段",
+      "file" : "facetimehd\/firmware.bin",
+      "note" : "BCM1570 ISP 固件；未通过项目已验证的 5.60.0 哈希校验",
+      "sha256" : "504fcf1565bf10d61b31a12511226ae51991fb55d480f82de202a2f7ee9c966e"
+    },
+    "t2" : false
+  },
+  "machine" : {
+    "boot_rom_version" : "MB81.0174.B00",
+    "model_name" : "MacBook",
+    "model_year" : null,
+    "model_slug" : "macbook8-1",
+    "t1" : false,
+    "smc_version" : "2.25f87",
+    "cpu" : "Intel(R) Core(TM) M-5Y31 CPU @ 0.90GHz",
+    "model_id" : "MacBook8,1",
+    "t2" : false,
+    "system_firmware_version" : null,
+    "wifi_card_type" : "AirPort Extreme  (0x14E4, 0x131)",
+    "bluetooth_chipset" : "BCM4350C1",
+    "audio_layout_id" : 100,
+    "camera_pci" : "14e4:1570",
+    "macos_build" : "14F2511",
+    "wifi_chipset" : "BCM4350C2",
+    "gpu" : [
+      "Intel HD Graphics 5300"
+    ],
+    "macos_version" : "10.10.5",
+    "macos_major" : 10,
+    "bluetooth_transport" : "uart",
+    "audio_codec" : "CS4208",
+    "camera_transport" : "facetimehd",
+    "serial_collected" : false,
+    "memory_gib" : 8,
+    "display" : [
+      "2304 x 1440 Retina"
+    ],
+    "memory_bytes" : 8589934592,
+    "architecture" : "x86_64",
+    "wifi_linux" : {
+      "status" : "linux-firmware",
+      "chipset" : "BCM4350C2",
+      "firmware" : "brcm\/brcmfmac4350c2-pcie.bin",
+      "note" : "BCM4350C2：linux-firmware 已有固件；macOS 不提供 Linux 可用的 clm_blob，部分 5GHz 信道可能受限",
+      "driver" : "brcmfmac"
+    },
+    "wifi_pci" : "14e4:43a3",
+    "audio_codec_id" : "0x10134208",
+    "cpu_cores" : 4,
+    "model_identifier" : "MacBook8,1"
+  },
+  "schema_version" : 1,
+  "package_name" : "MacBook-macbook8-1-20261225"
+}

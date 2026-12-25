@@ -1,0 +1,140 @@
+--- a/drivers/bluetooth/hci_bcm.c
++++ b/drivers/bluetooth/hci_bcm.c
+@@ -33,6 +33,10 @@
+ #include "btbcm.h"
+ #include "hci_uart.h"
+ 
++/* MacBook8,1: the controller is cold-started by macbook81-bt-poweron.service;
++ * the driver's own BTPD/BTPU cycle around probe/open must not touch it. */
++static bool bcm_skip_power_cycle;
++
+ #define BCM_NULL_PKT 0x00
+ #define BCM_NULL_SIZE 0
+ 
+@@ -277,9 +281,11 @@
+ 			goto err_lpo_clk_disable;
+ 	}
+ 
+-	err = dev->set_shutdown(dev, powered);
+-	if (err)
+-		goto err_txco_clk_disable;
++	if (!bcm_skip_power_cycle) {
++		err = dev->set_shutdown(dev, powered);
++		if (err)
++			goto err_txco_clk_disable;
++	}
+ 
+ 	err = dev->set_device_wakeup(dev, powered);
+ 	if (err)
+@@ -488,6 +494,10 @@
+ 			hci_uart_set_flow_control(hu, false);	/* Assert BT_UART_CTS_N */
+ 		else if (bcm->dev->drive_rts_on_open)
+ 			hci_uart_set_flow_control(hu, true);
++		else if (hu->serdev)
++			/* MacBook8,1: enable HW flow control + assert RTS for the
++			 * Apple serdev path, required for the 3 Mbaud link. */
++			hci_uart_set_flow_control(hu, false);
+ 
+ 		if (bcm->dev->use_autobaud_mode && bcm->dev->max_autobaud_speed)
+ 			hu->init_speed = min(bcm->dev->oper_speed, bcm->dev->max_autobaud_speed);
+@@ -1014,17 +1024,43 @@
+ static int bcm_apple_get_resources(struct bcm_device *dev)
+ {
+ 	struct acpi_device *adev = ACPI_COMPANION(dev->dev);
+-	const union acpi_object *obj;
++	acpi_handle parent_handle, blth_handle;
++	struct acpi_device *blth_dev = NULL;
++	const union acpi_object *obj = NULL;
+ 
+ 	if (!adev ||
+ 	    ACPI_FAILURE(acpi_get_handle(adev->handle, "BTLP", &dev->btlp)) ||
+ 	    ACPI_FAILURE(acpi_get_handle(adev->handle, "BTPU", &dev->btpu)) ||
+-	    ACPI_FAILURE(acpi_get_handle(adev->handle, "BTPD", &dev->btpd)))
+-		return -ENODEV;
+-
+-	if (!acpi_dev_get_property(adev, "baud", ACPI_TYPE_BUFFER, &obj) &&
+-	    obj->buffer.length == 8)
++	    ACPI_FAILURE(acpi_get_handle(adev->handle, "BTPD", &dev->btpd))) {
++		/* MacBook8,1: the ACPI companion may be APPLE-UART-SSDC
++		 * (UART serdev endpoint) instead of the BLTH BT device.
++		 * Try to find the power methods on the sibling BLTH device
++		 * under the same UART parent.
++		 */
++		if (ACPI_FAILURE(acpi_get_parent(adev->handle, &parent_handle)) ||
++		    ACPI_FAILURE(acpi_get_handle(parent_handle, "BLTH", &blth_handle)) ||
++		    ACPI_FAILURE(acpi_get_handle(blth_handle, "BTLP", &dev->btlp)) ||
++		    ACPI_FAILURE(acpi_get_handle(blth_handle, "BTPU", &dev->btpu)) ||
++		    ACPI_FAILURE(acpi_get_handle(blth_handle, "BTPD", &dev->btpd)))
++			return -ENODEV;
++		blth_dev = acpi_fetch_acpi_dev(blth_handle);
++	}
++
++	/* Try the original ACPI device first, fall back to BLTH sibling */
++	if (!acpi_dev_get_property(adev, "baud", ACPI_TYPE_BUFFER, &obj) ||
++	    obj->buffer.length != 8) {
++		if (blth_dev)
++			acpi_dev_get_property(blth_dev, "baud",
++					      ACPI_TYPE_BUFFER, &obj);
++	}
++	if (obj && obj->buffer.length == 8)
+ 		dev->init_speed = *(u64 *)obj->buffer.pointer;
++	/* MacBook8,1: BLTH._DSM advertises 3 000 000 baud, but only _DSD is
++	 * exposed as an ACPI property, so the read above yields nothing.  The
++	 * controller boots at that rate (the host UART clamps it to its
++	 * 2 764 800 maximum, which the controller matches closely). */
++	if (!dev->init_speed)
++		dev->init_speed = 3000000;
+ 
+ 	dev->set_device_wakeup = bcm_apple_set_device_wakeup;
+ 	dev->set_shutdown = bcm_apple_set_shutdown;
+@@ -1314,6 +1350,32 @@
+ 	.max_speed = 2000000,
+ };
+ 
++/*
++ * MacBook8,1 (BCM4350C0 over the LPSS UART).  hci_bcm would switch the
++ * controller to oper_speed (3 Mbaud) with the Broadcom 0xfc18 command after
++ * HCI_Reset.  This ROM firmware honours it, and the two ends then no longer
++ * agree on the rate (3 000 000 and 921 600 were both tried: every further HCI
++ * command is lost).  Keep the link at the power-on rate instead.
++ */
++static struct bcm_device_data bcm2e7c_device_data = {
++	.no_early_set_baudrate = true,
++};
++
++static const struct dmi_system_id bcm_no_power_cycle_dmi[] = {
++	{
++		/* The controller is cold-started by macbook81-bt-poweron.service
++		 * (BTPD/BTPU with BT_WAKE asserted as the rail comes up).  The
++		 * driver's own BTPD/BTPU cycle around probe/open leaves the chip
++		 * in a state where HCI_Reset is answered but the next command
++		 * is lost. */
++		.matches = {
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "Apple Inc."),
++			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "MacBook8,1"),
++		},
++	},
++	{ }
++};
++
+ static const struct acpi_device_id bcm_acpi_match[] = {
+ 	{ .id = "BCM2E00" },
+ 	{ .id = "BCM2E01" },
+@@ -1436,7 +1498,7 @@
+ 	{ .id = "BCM2E79" },
+ 	{ .id = "BCM2E7A" },
+ 	{ .id = "BCM2E7B", .driver_data = (long)&bcm43430_device_data },
+-	{ .id = "BCM2E7C" },
++	{ .id = "BCM2E7C", .driver_data = (long)&bcm2e7c_device_data },
+ 	{ .id = "BCM2E7D" },
+ 	{ .id = "BCM2E7E" },
+ 	{ .id = "BCM2E7F" },
+@@ -1613,6 +1675,8 @@
+ 
+ int __init bcm_init(void)
+ {
++	bcm_skip_power_cycle = dmi_check_system(bcm_no_power_cycle_dmi);
++
+ 	/* For now, we need to keep both platform device
+ 	 * driver (ACPI generated) and serdev driver (DT).
+ 	 */

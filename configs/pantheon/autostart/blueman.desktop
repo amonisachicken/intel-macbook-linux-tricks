@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Blueman Applet
+Comment=Bluetooth manager tray applet
+Exec=blueman-applet
+Icon=blueman
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

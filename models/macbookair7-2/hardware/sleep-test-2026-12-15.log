@@ -1,0 +1,30 @@
+===== pre suspend 2026-12-15 02:35:07 CST epoch=1797273307 =====
+uptime=120.51 401.54
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=84
+  charge_now=6002000
+  charge_full=6077000
+  charge_full_design=7150000
+  voltage_now=8167000
+  cycle_count=66
+ADP1_online=0
+wakealarm=
+
+===== post suspend 2026-12-15 11:11:16 CST epoch=1797304276 =====
+uptime=31089.79 422.53
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=82
+  charge_now=5853000
+  charge_full=6077000
+  charge_full_design=7150000
+  voltage_now=7947000
+  cycle_count=66
+ADP1_online=0
+wakealarm=
+

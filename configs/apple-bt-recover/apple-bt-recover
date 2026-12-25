@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# apple-bt-recover — 恢复 Apple Broadcom USB 蓝牙（05ac:8290 / 05ac:8294）。
+#
+# 已知问题：温重启/恢复后芯片仍保持供电，btusb 第一条 HCI reset 超时
+# （dmesg: "Bluetooth: hci0: command 0x0c03 tx timeout" / "BCM: Reset failed (-110)"），
+# BlueZ 报 "No default controller available"。
+#
+# 处理：给该 USB 设备所在 xHCI 端口断电再上电（写 port/disable 1→0），
+# 这是真正的 USB 重新枚举；能起来就直接结束。没有这个芯片时无操作返回 0。
+# MacBookPro12,1 / MacBookPro11,5（05ac:8290）和 iMac17,1（05ac:8294）均有此问题；其它型号不匹配。
+# MacBookPro11,5 实测端口断电后还需 usbreset 做 USBDEVFS_RESET，脚本已包含该回退。
+set -u
+
+VID="05ac"
+PIDS="8290 8294"
+PROBE_WAIT="${APPLE_BT_PROBE_WAIT:-6}"
+RECOVER_WAIT="${APPLE_BT_RECOVER_WAIT:-8}"
+SETTLE="${APPLE_BT_SETTLE:-3}"
+
+log() {
+  logger -t apple-bt-recover -- "$*" 2>/dev/null || true
+  printf '%s\n' "$*"
+}
+
+controller_ok() {
+  timeout 3s bluetoothctl show 2>/dev/null | grep -q '^Controller '
+}
+
+wait_ok() {
+  local seconds=$1 i
+  controller_ok && return 0
+  for ((i = 0; i < seconds * 2; i++)); do
+    sleep 0.5
+    controller_ok && return 0
+  done
+  return 1
+}
+
+find_dev() {
+  local dev base pid
+  for dev in /sys/bus/usb/devices/[0-9]*-[0-9]*; do
+    [ -r "$dev/idVendor" ] && [ -r "$dev/idProduct" ] || continue
+    base="$(basename "$dev")"
+    case "$base" in
+      *:*) continue ;;   # 跳过 usb interface，只要整个设备
+    esac
+    [ "$(cat "$dev/idVendor")" = "$VID" ] || continue
+    for pid in $PIDS; do
+      if [ "$(cat "$dev/idProduct")" = "$pid" ]; then
+        printf '%s\n' "$dev"
+        return 0
+      fi
+    done
+  done
+  return 1
+}
+
+power_cycle_port() {
+  local dev=$1 port
+  port="$(readlink -f "$dev/port" 2>/dev/null)" || return 1
+  [ -n "$port" ] && [ -w "$port/disable" ] || return 1
+  log "power-cycle $(basename "$dev") on $(basename "$port")"
+  printf '1\n' >"$port/disable" || return 1
+  sleep "$SETTLE"
+  printf '0\n' >"$port/disable" || return 1
+}
+
+# 该芯片 05ac:8290 在 MacBookPro11,5 上经端口断电后仍需 usb_reset_device()：
+# 本机内核没有 /sys/bus/usb/devices/<dev>/reset，但 usbutils 的 usbreset 可用。
+# 05ac:8294（iMac17,1）的同类问题在 omarchy PR #15413 中也是“端口断电 + 设备 reset”。
+reset_device() {
+  local dev=$1 vid pid
+  if [ -e "$dev/reset" ]; then
+    log "reset $(basename "$dev") (sysfs)"
+    printf '1\n' >"$dev/reset" || return 1
+    return 0
+  fi
+  if command -v usbreset >/dev/null 2>&1; then
+    vid="$(cat "$dev/idVendor" 2>/dev/null)" || return 1
+    pid="$(cat "$dev/idProduct" 2>/dev/null)" || return 1
+    log "reset $(basename "$dev") via usbreset ${vid}:${pid}"
+    usbreset "${vid}:${pid}" >/dev/null 2>&1 || return 1
+    return 0
+  fi
+  log "无法 reset $(basename "$dev")：没有 sysfs reset 和 usbreset（安装 usbutils）"
+  return 1
+}
+
+if wait_ok "$PROBE_WAIT"; then
+  exit 0
+fi
+
+DEV="$(find_dev)" || exit 0
+
+if power_cycle_port "$DEV" && wait_ok "$RECOVER_WAIT"; then
+  log "Bluetooth controller recovered after port power cycle"
+  exit 0
+fi
+
+# 回退：端口断电后仍不可用（或 xHCI 不提供可用 port/disable）时做设备 reset。
+# 11,5 实测必须走这一步；sysfs reset 不存在时用 usbreset VVVV:PPPP（usbutils）。
+for _attempt in 1 2; do
+  DEV="$(find_dev)" || {
+    log "Apple Broadcom Bluetooth device disappeared after power cycle"
+    exit 1
+  }
+  if reset_device "$DEV" && wait_ok "$RECOVER_WAIT"; then
+    log "Bluetooth controller recovered after device reset"
+    exit 0
+  fi
+done
+
+log "Bluetooth controller still unavailable"
+exit 1

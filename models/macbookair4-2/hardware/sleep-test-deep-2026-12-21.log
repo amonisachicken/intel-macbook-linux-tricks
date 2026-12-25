@@ -1,0 +1,48 @@
+===== pre suspend 2026-12-21 00:45:02 CST epoch=1797785102 =====
+action=pre
+uptime=2157.11
+cmdline=splash quiet zswap.enabled=0 nowatchdog rw rootflags=subvol=/@ root=UUID=<uuid-redacted>
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=74
+  charge_now=4957000
+  charge_full=4968000
+  charge_full_design=6700000
+  voltage_now=7983000
+  cycle_count=473
+ADP1_online=0
+wakealarm=
+lid=state:      closed
+lightdm=active
+failed_units=0
+hci0=present
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel CougarPoint HDMI;
+video=/dev/video0 /dev/video1 
+bcm5974=1
+wl=loaded
+wifi=wlan0:unmanaged:
+===== post suspend 2026-12-21 00:49:24 CST epoch=1797785364 =====
+action=post
+uptime=2419.69
+cmdline=splash quiet zswap.enabled=0 nowatchdog rw rootflags=subvol=/@ root=UUID=<uuid-redacted>
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=74
+  charge_now=4953000
+  charge_full=4968000
+  charge_full_design=6700000
+  voltage_now=8262000
+  cycle_count=473
+ADP1_online=0
+wakealarm=
+lid=state:      open
+lightdm=active
+failed_units=0
+hci0=present
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel CougarPoint HDMI;
+video=/dev/video0 /dev/video1 
+bcm5974=1
+wl=loaded
+wifi=wlan0:unmanaged:

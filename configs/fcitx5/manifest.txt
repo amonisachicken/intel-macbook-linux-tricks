@@ -1,0 +1,17 @@
+# 由 capture-fcitx5.sh 生成
+captured_at=2026-12-04T21:41:44+08:00
+host=<capture-host>
+fcitx5_version=5.1.25
+default_im=pinyin
+enabled_ims=keyboard-us pinyin 
+current_im=keyboard-us
+packages=fcitx5 fcitx5-chinese-addons fcitx5-configtool fcitx5-gtk fcitx5-lua fcitx5-pinyin-zhwiki fcitx5-qt 
+# files
+c41463c929aa4acaef613b0ef35c1998c90f8d1d4bffa404ee5cbff03b9d73a9  ./conf/chttrans.conf
+d92994655b8800882f4400d83c7883953de18295dc3da066931be94515fb2d4c  ./conf/classicui.conf
+17c89deea3c19e3e49472cead3d0a51597ff295bdb702bfb3037dc4b5baa7176  ./conf/notifications.conf
+782cf8cf58814fe5abe6bfbe21138cc359ac866a2acef7a604e29f00e16c1b56  ./conf/pinyin.conf
+8bdc397161a99847b46a43b14720a9aaec0f87997500cf904622b3818b29818f  ./conf/punctuation.conf
+402b9b1994fca4d44c14ce94038965cc2725b6339e91b0e72d83a86594d51b91  ./environment.conf
+7d2f2660d0f76ea632c09bac2b536d4d64f521f708a1eb548495a50cd48d20ab  ./profile
+6a67f95fc31f842f9edffa0753d81bbe51b52b61b368add0db226923a650becb  ./userdata/pinyin/user.dict

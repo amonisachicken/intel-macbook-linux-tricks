@@ -1,0 +1,19 @@
+component	status	file	linux_target	source	sha256	note
+wifi	yes		brcm/brcmfmac43602-pcie.bin	linux-firmware	-	BCM43602（14e4:43ba）；固件在 linux-firmware，但缺板级 NVRAM，裸装通常只有 2.4G/握手失败；见 compatibility.md §2.1
+wifi-nvram	todo	brcmfmac43602-pcie.txt	/lib/firmware/brcm/brcmfmac43602-pcie.txt	需单独获取（kernel bug 193121 / 本机 dump）	-	板级校准文件，linux-firmware 不含；必须用本机真实 MAC；不要用 AA:BB:CC:DD:EE:11 / ccode=0 / regrev=1 占位
+bluetooth	ok			-	-	BCM20703A2 UART + 芯片内置 ROM；macOS 无 bluetooth 固件目录，不需要 .hcd
+camera	info		uvcvideo	iBridge (05ac:8600)	-	Touch Bar 机型 FaceTime HD 走 iBridge UVC，uvcvideo 开箱可用；不需要 facetimehd
+camera-isp	ref	facetimehd/firmware.bin	facetimehd/firmware.bin	AppleCameraInterface.kext ISP_FIRMWARE（macOS 10.14.6，gzip）	240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330	5.60.0 / 1,417,220 字节；与 14,1/10,1 同款；本机摄像头不用，仅备份
+audio	none			snd-hda-codec-cs8409 (DKMS)	-	CS8409（0x10138409，layout 54）无固件；Linux 需 snd_hda_macbookpro DKMS
+t1	info			-	-	Apple T1（iBridge，14Y910）：Touch Bar/摄像头/ALS 挂在 T1；不要抹掉 Apple ESP 上的 iBridge 固件
+t2	ok			-	-	无 T2；标准 Linux 驱动栈可用
+fan	none			-	-	双风扇；mbpfan 曲线见 config/mbpfan.conf
+efi	ref	macos-only/efi/Firmware.scap	-	EFI/APPLE/EXTENSIONS/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	EFI/SMC 更新胶囊（UEFI capsule）；Linux 不加载；全量备份
+ibridge	ref	macos-only/ibridge/iBridge1_1Customer.bundle	-	/usr/standalone/firmware/iBridge1_1Customer.bundle	-	T1 (x619) 全量恢复包：LLB/iBoot/iBSS/iBEC/SEP/DeviceTree/restore dmg；Linux 不加载
+fud	ref	macos-only/fud/MultiUpdater	-	/usr/standalone/firmware/FUD/MultiUpdater	-	EFI 固件更新器；Linux 不加载
+nfrestore	ref	macos-only/nfrestore	-	/usr/standalone/firmware/nfrestore	-	NFC 控制器固件；与本机 Wi-Fi/BT/摄像头无关
+wifi-macos	ref	macos-only/wifi	-	/usr/share/firmware/wifi	-	macOS 全量 Wi-Fi 固件缓存（C-4355/C-4364/C-4377）；本机 BCM43602 不用
+aprt-brcmnic	ref	macos-only/kexts/AirPortBrcmNIC	-	IO80211Family.kext PlugIns	0cb382381e13f83a3d0503b77457d70005f747b4af3984099180bb6af56d5ceb	macOS BCM43602 驱动（固件内嵌）；不要替换 Linux 固件
+iobt	ref	macos-only/kexts/IOBluetoothFamily	-	IOBluetoothFamily.kext	0693278a5d733ae913d05ab088603547ae5c8c3810352627b34bba2a198fcdd6	macOS 蓝牙栈；Linux 用 8250_dw + hci_uart + ROM
+camera-kext	ref	macos-only/kexts/AppleCameraInterface	-	AppleCameraInterface.kext	7584ba814b459308756538f33dc56418a94753946add3f364be33b102bc39904	macOS 摄像头驱动；本机用 iBridge UVC
+applehda	ref	macos-only/applehda/layout54.xml + Platforms.xml	snd-hda-codec-cs8409 (DKMS)	AppleHDA.kext/Resources	9455eeda2b1e1edb16830f7fdbee3ee8ca1cff9facd2cdd0b399b0018c8d6c91	CS8409 layout 54 / Platforms 解压结果；Linux 仅作 GPIO/功放时序排障参考

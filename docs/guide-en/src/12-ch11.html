@@ -1,0 +1,137 @@
+<!-- ======================================================================
+     CHAPTER 11
+     ====================================================================== -->
+
+<section class="chapter" id="ch11">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part IV · Desktop and daily use</div>
+    <div class="chapter-number">11</div>
+    <h1>Verification</h1>
+    <p class="lede">
+      Do not declare victory because the desktop appears. Run the checks below,
+      then close the lid for half an hour. A laptop that boots but drains 15% in
+      its sleep is not finished.
+    </p>
+  </div>
+
+  <h2>11.1 The command-line check</h2>
+  <p>
+    Run these as your normal user; the commands that need root are marked. The
+    expected result is in the right-hand column.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · full check</div>
+    <pre># OS and kernel
+cat /etc/os-release | head -3
+uname -r
+
+# Wi-Fi
+lspci -nnk | grep -A3 -i network
+iw dev
+iw dev wlan0 get power_save
+rfkill list
+
+# Bluetooth
+systemctl is-active bluetooth
+bluetoothctl show
+lsmod | grep -E '8250_dw|hci_uart'
+
+# Audio
+aplay -l
+dkms status
+lsmod | grep -i cs8409
+
+# Thermal and fan
+sensors
+
+# Sleep
+cat /sys/power/mem_sleep
+
+# Storage
+systemctl is-enabled fstrim.timer
+zramctl
+findmnt -no FSTYPE /
+
+# Graphics
+vainfo | grep "Driver version"
+
+# Power
+upower -i "$(upower -e | grep -i bat | head -1)" | \
+  grep -E "state|percentage|capacity"</pre>
+  </div>
+
+  <h2>11.2 What good looks like</h2>
+  <table>
+    <thead>
+      <tr><th style="width:22%">Check</th><th style="width:38%">Expected</th><th>If not</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Kernel</td><td><code>6.18.x-cachyos-lts</code> if you want audio; otherwise 7.x is fine for everything except the DKMS build.</td><td>Boot LTS from Limine (§7.3).</td></tr>
+      <tr><td>Wi-Fi driver</td><td><code>Kernel driver in use: brcmfmac</code></td><td>Check <code>linux-firmware</code>, <code>dmesg | grep brcmfmac</code>, <code>rfkill</code>.</td></tr>
+      <tr><td>Wi-Fi power save</td><td><code>Power save: off</code></td><td>Reapply §7.1 and restart NetworkManager.</td></tr>
+      <tr><td>Bluetooth</td><td><code>active</code>; a controller address; <code>8250_dw</code> and <code>hci_uart</code> loaded.</td><td>Remove any <code>8250_dw</code> blacklist and any C5 <code>BCM.hcd</code>; reboot.</td></tr>
+      <tr><td>Audio</td><td><code>aplay -l</code> lists CS8409; <code>dkms status</code> says installed; <code>cs8409</code> module loaded.</td><td>Reboot LTS; rebuild DKMS; read the make log (§7.3).</td></tr>
+      <tr><td>Fan / sensors</td><td><code>sensors</code> shows core temperatures and a fan RPM.</td><td><code>sensors-detect --auto</code>; check <code>mbpfan</code> service.</td></tr>
+      <tr><td>Sleep mode</td><td><code>[s2idle] deep</code></td><td>Add <code>mem_sleep_default=s2idle</code> and regenerate Limine.</td></tr>
+      <tr><td>TRIM</td><td><code>enabled</code></td><td><code>sudo systemctl enable --now fstrim.timer</code>.</td></tr>
+      <tr><td>zram</td><td><code>zram0</code> exists with a nonzero size.</td><td>Install <code>zram-generator</code> and reboot.</td></tr>
+      <tr><td>Root filesystem</td><td><code>btrfs</code></td><td>Snapshots are unavailable on ext4; be more careful with updates.</td></tr>
+      <tr><td>VA-API</td><td>Intel iHD driver present.</td><td>Install <code>intel-media-driver</code>; check you did not boot with <code>nomodeset</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>11.3 The 30-minute lid test</h2>
+  <p>
+    This is the check that separates “it boots” from “it is a laptop”. Run it
+    with the charger disconnected, a few apps open, and Wi-Fi connected.
+  </p>
+  <ol>
+    <li>Note the battery percentage and the time: <code>upower -i … | grep percentage</code>.</li>
+    <li>Close the lid. Do not unplug anything; the point is to test the real sleep path.</li>
+    <li>Wait 30 minutes. Do not open it early.</li>
+    <li>Open the lid, wake, and note the new percentage and the time to a usable desktop.</li>
+    <li>Check the logs for resume errors: <code>journalctl -b -p err --since "-40 min"</code>.</li>
+  </ol>
+  <div class="callout ok">
+    <div class="label">Pass criteria</div>
+    <p>
+      Wake takes roughly five seconds; the screen is not black; Wi-Fi and
+      Bluetooth are back; the trackpad works; and the battery loss over 30
+      minutes is under about 3%. If the machine is warm or the fan is running
+      while the lid was closed, it did not suspend properly.
+    </p>
+  </div>
+  <p class="footnote">
+    s2idle uses more power than deep S3. A small drain is normal; a 10–15% loss
+    in half an hour is not. Check for a USB device waking the machine, a
+    Thunderbolt dock, or a failed suspend in <code>journalctl</code>.
+  </p>
+
+  <h2>11.4 Desktop and apps</h2>
+  <ul class="check">
+    <li><code>gsettings get org.gnome.desktop.interface gtk-theme</code> returns <code>'EasySur-Light'</code>.</li>
+    <li>Window buttons are on the left and the dock stays visible.</li>
+    <li>Podium opens from the app menu or its shortcut.</li>
+    <li>Firefox and Chromium both start and play a video without tearing.</li>
+    <li>LibreOffice opens a DOCX and a PDF without missing fonts.</li>
+    <li>A USB webcam appears as <code>/dev/video0</code>; the internal camera is knowingly unused.</li>
+    <li>An external display or dock works on at least one USB-C port.</li>
+  </ul>
+
+  <h2>11.5 Sign-off</h2>
+  <p>
+    If every item above passes, the machine is ready for daily use. Keep the
+    rescue USB, the btrfs snapshot, and the external backup. If one item fails,
+    go to chapter 12; most failures have a single, well-known cause on this
+    model.
+  </p>
+  <div class="callout field">
+    <div class="label">Field note · the first week</div>
+    <p>
+      Use the machine for real work for a week before you erase macOS or sell
+      your old computer. The failures that matter — a dock that does not wake, a
+      video call that stutters, a document with a missing font — only show up
+      under real use, not in a five-minute test.
+    </p>
+  </div>
+</section>

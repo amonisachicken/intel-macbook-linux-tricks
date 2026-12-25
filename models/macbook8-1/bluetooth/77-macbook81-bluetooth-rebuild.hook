@@ -1,0 +1,16 @@
+# Rebuild the MacBook8,1 Bluetooth DKMS modules (macbook81-bt) for a newly
+# installed kernel; the patches are applied against that kernel's source.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = linux-cachyos
+Target = linux-cachyos-headers
+Target = linux-cachyos-lts
+Target = linux-cachyos-lts-headers
+Target = dkms
+
+[Action]
+Description = Rebuilding MacBook8,1 Bluetooth modules for installed kernels
+When = PostTransaction
+Exec = /usr/local/bin/macbook81-bluetooth-rebuild pacman-hook

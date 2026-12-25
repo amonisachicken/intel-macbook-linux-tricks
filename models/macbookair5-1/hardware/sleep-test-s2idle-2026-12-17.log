@@ -1,0 +1,48 @@
+# MacBookAir5,1 — CachyOS s2idle 研究测试（2026-12-17）
+# 测试时 AC 在线（ADP1_online=1）：电池 46%→50% 为充电，不用于掉电/功率比较。
+# 运行时临时把 mem_sleep 设为 s2idle；RTC wakealarm +300s，systemctl suspend；测试后已切回 deep S3。
+# 只保留睡眠测试相关字段；未保存 IP/会话 ID/序列号/MAC。
+
+===== pre suspend 2026-12-17 16:50:16 CST epoch=1797497416 =====
+uptime=1475.68
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted>
+mem_sleep_before=s2idle [deep]
+battery=BAT0
+  status=Charging
+  capacity=46
+  charge_now=2281000
+  charge_full=3933000
+  charge_full_design=5000000
+  voltage_now=7979000
+  cycle_count=55
+ADP1_online=1
+wifi=wlan0:wifi:connected:Home_5G
+mem_sleep_after=[s2idle] deep
+wakealarm=1797497716
+wakealarm_date=2026-12-17 16:55:16 CST
+
+===== post suspend 2026-12-17 16:55:53 CST epoch=1797497753 =====
+uptime=1811.96
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted>
+mem_sleep=[s2idle] deep
+battery=BAT0
+  status=Charging
+  capacity=50
+  charge_now=2456000
+  charge_full=3933000
+  charge_full_design=5000000
+  voltage_now=8016000
+  cycle_count=55
+ADP1_online=1
+wifi=wlan0:wifi:connected:Home_5G
+lightdm=active
+hci0=present
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel PantherPoint HDMI;
+video=/dev/video0 /dev/video1
+bcm5974=1
+wl_loaded=yes
+failed_units=0
+wakealarm=
+journal_suspend:
+  Dec 17 16:50:32 cachyos-macbook-air kernel: PM: suspend entry (s2idle)
+  Dec 17 16:55:16 cachyos-macbook-air kernel: PM: suspend exit

@@ -1,0 +1,15 @@
+component	status	file	linux_target	source	sha256	note
+wifi-firmware	yes		brcm/brcmfmac43602-pcie.bin	linux-firmware	-	BCM43602（14e4:43ba）；linux-firmware 已含（.zst）；本机 CachyOS 7.3.9 实测 5GHz 正常（macOS 7.77.111.1 仅参考）
+wifi-nvram	no		-	本机实测不需要	-	CachyOS 7.3.9 无 brcmfmac43602-pcie.txt 也连 5GHz（400 Mbit/s）；13,2 需要，但 12,1 实测不需要；保留 kernel bug 193121 方案仅作后备
+bluetooth	none		btusb	芯片 ROM / 内置固件	-	BCM20703A1 USB 05ac:8290；linux-firmware 无 05ac:8290 的 .hcd；不要用 macOS 的 .dfu/.hex；温重启 reset 超时由 apple-bt-recover 处理
+bluetooth-dfu	ref	firmware/unassigned/macos-12.7.6/share-firmware/bluetooth/20703_8290.dfu	-	/usr/share/firmware/bluetooth/20703_8290.dfu	34945897c89766cd979d8521640a1db9c3491d3ce67dda57440e93ab9222ea16	macOS 12.7.6 已归档；不是 Linux .hcd；仅供参考
+bluetooth-recover	info		-	apple-bt-recover.service	-	温重启/恢复后检测不到控制器时给 xHCI 端口断电再上电；无匹配设备自动 no-op；已安装
+camera	yes	facetimehd/firmware.bin	/lib/firmware/facetimehd/firmware.bin	AppleCameraInterface 7.9.1 __DATA,ISP_FIRMWARE（macOS 12.7.6）	240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330	BCM1570 5.60.0；1,417,220 字节；与仓库既有 1.57.00 同哈希；facetimehd 0.7.2 已装，/dev/video0 1280x720 抓帧成功
+camera-driver	info		facetimehd-dkms	facetimehd-dkms 0.7.2（已安装）	-	DKMS 已装；本机 AppleCameraInterface 仍有实体二进制，不用只依赖 KC；已实测抓帧
+audio	none		snd-hda-codec-cs420x	主线	-	CS4208 SSID 106b:7b00 / layout-id 123；440Hz 扬声器→麦回环通过；100Hz 低音回环弱/异常，woofer 未解决（omarchy#12217）；不要用 macbook12-audio-driver
+keyboard-trackpad	none		usbhid + bcm5974 + hid_apple	USB 05ac:0273	-	Linux 实测为 USB bcm5974；不是 applespi/SPI；applespi 模块会自动加载但不绑定
+ssd	none		ahci	APPLE SSD SM0128G（PCIe AHCI 144d:a801）	-	无独立固件；不适用 NVMe D3cold 规则
+thunderbolt	ref		thunderbolt	控制器固件 27.1（无磁盘文件）	-	ESP 无 UPDATERS 目录；无法单独复制/不刷
+fan	none		applesmc + mbpfan	-	-	2015 13" 单风扇；mbpfan active；空闲约 1287 RPM
+t2	ok		-	-	-	无 T2 / 无 T1，标准驱动栈
+all-firmware	ref	firmware/macos-only/macos-12.7.6/	-	本机只读全量备份	-	1.6 GB；含 SystemKC、全量 Extensions、DriverExtensions、/Library/Extensions、MobileAccessoryUpdate 资产、MBP121.fd 等；详见 MACOS-ONLY.md

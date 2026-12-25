@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Podium service
+Name[zh_CN]=Podium 后台服务
+Comment=Preload the Podium launcher at login
+Comment[zh_CN]=登录时预加载 Podium 启动台
+Exec=/usr/bin/podium-launcher service
+Icon=dev.podium.Podium
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=2

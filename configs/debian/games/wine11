@@ -1,0 +1,3 @@
+#!/bin/sh
+# WineHQ 11.23 launcher for the Win7 games prefix.
+exec /opt/wine-devel/bin/wine "$@"

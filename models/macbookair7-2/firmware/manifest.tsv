@@ -1,0 +1,15 @@
+component	status	file	linux_target	source	sha256	note
+wifi	no	-	broadcom-wl-dkms	AirPortBrcmNIC (firmware embedded)	-	BCM4360 14e4:43a0；linux-firmware 无 4360 固件，brcmfmac 不匹配；已装 broadcom-wl-dkms，wl + wlan0 可扫描，待密码关联。macOS kext 不能用于 Linux
+wifi-cache	ref	wifi/	-	/usr/share/firmware/wifi	-	C-4355/C-4364/C-4377 的 trx/clmb/txcb/txt（6.8M）；不含 BCM4360，仅全量留档
+bluetooth	ref	kexts/IOBluetoothUSBDFU.kext/Contents/Resources/20702_828F.dfu	brcm/BCM20702A1-05ac-828f.hcd	IOBluetoothUSBDFU.kext	085e3b05612fcf3e95d04e837a7e0277a2d13b5f8f53bb8447b3a204de0d5145	BCM20702B0（05ac:828f）USB；btusb 已识别 hci0 并可扫描，未需要 .hcd；.dfu 不是 Linux .hcd
+camera	yes	camera/ISP-firmware.bin	facetimehd/firmware.bin	AppleCameraInterface.kext ISP_FIRMWARE 段	240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330	BCM1570；5.60.0，1,417,220 字节；与 cache/facetimehd/firmware-1.57.00.bin 同哈希；facetimehd-dkms 0.7.2 已出图（1280x720）
+audio	no	applehda/layout126.xml	snd-hda-codec-cs420x	AppleHDA.kext/Contents/Resources/layout126.xml.zlib	ff954ef2c481a1275ca59de521b1be70fe0735a365be81a7f3395ef7b4a1367a	CS4208，layout-id 126，HDA 子系统 8086:7270；无 codec 固件；2026-12-15 主线驱动下扬声器/麦回环通过，未用 model=mba6
+keyboard-trackpad	no	-	bcm5974 + hid_apple	USB HID 05ac:0291	-	Linux 实测内置键盘/触控板是 USB（USB HID + bcm5974）；applespi 加载但报 USB interface already enabled；无固件
+fan-battery	no	-	applesmc + mbpfan	Apple SMC	-	SMC 管理风扇/电池；循环 66，Condition Normal；无固件
+ssd	no	-	nvme	WD Blue SN570 500GB (aftermarket)	-	第三方 NVMe，无 Apple SSD 固件/t302；盘固件在控制器内不可提取
+thunderbolt	不可得	-	-	system_profiler SPThunderboltDataType	-	Thunderbolt 2 控制器固件 27.2，磁盘上无文件；Linux 不刷
+efi-smc	no	efi/Firmware.scap	-	/usr/standalone/i386/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	EFI/SMC 更新胶囊；与其它机型同哈希；ESP 上不存在此文件；Linux 不加载、不能刷
+t2	no	-	-	sysctl hw.model	-	无 T2；不需要 t2linux/t2bce
+ibridge	ref	ibridge/iBridge1_1Customer.bundle	-	/usr/standalone/firmware/iBridge1_1Customer.bundle	-	T1 (x619) 全量恢复包；本机无 T1；系统自带，仅全量留档
+nfc	ref	nfrestore/	-	/usr/standalone/firmware/nfrestore	-	NFC 控制器固件；本机无 NFC 用途，仅全量留档
+efi-bootchain	ref	standalone-i386/	-	/usr/standalone/i386	-	Firmware.scap/apfs.efi/boot.efi/im4m/EfiLoginUI/SecureBoot；不是 Linux 固件，回滚参考

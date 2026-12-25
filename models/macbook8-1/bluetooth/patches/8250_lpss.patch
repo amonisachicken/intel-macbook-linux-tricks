@@ -1,0 +1,12 @@
+--- a/drivers/tty/serial/8250/8250_lpss.c
++++ b/drivers/tty/serial/8250/8250_lpss.c
+@@ -360,6 +360,9 @@
+ 	if (ret)
+ 		goto err_exit;
+ 
++	/* MacBook8,1: force PIO - the LPSS DMA drops UART RX (breaks BT). */
++	uart.dma = NULL;
++
+ 	ret = serial8250_register_8250_port(&uart);
+ 	if (ret < 0)
+ 		goto err_exit;

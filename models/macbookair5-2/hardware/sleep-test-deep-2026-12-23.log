@@ -1,0 +1,103 @@
+# MacBookAir5,2 — CachyOS deep S3 合盖短睡眠（2026-12-23）
+# 条件：电池供电（ADP1_online=0），AC 未接；Wi-Fi 管理（Home_5G，5 GHz），有线未接；运行时 [deep]。
+# 结果：Lid closed 19:47:27 → Lid opened 19:53:55；PM: suspend entry (deep) 19:47:27 →
+#       PM: suspend exit 19:53:55，共 6m28s；单次挂起、无重启（boot_id 不变，uptime 连续）。
+#       唤醒源为开盖（非 RTC）；wakealarm 为空，wakeup_irq 为空。
+# 唤醒后：LightDM active，owner seat0 会话保留，gala 运行；wlan0 19:53:58 自动重连 Home_5G，
+#       SSH/管理面 19:54:00 恢复；hci0、bcm5974、brcmsmac、CS4206/HDMI、/dev/video0/1 均恢复；
+#       systemctl --failed 为 0。
+# 电量：pre 19:47:03 capacity 40% / charge_now 2,616,000 µAh / voltage 7,175,000 µV；
+#       post 19:54:35 capacity 39% / charge_now 2,579,000 µAh / voltage 7,284,000 µV；
+#       两时点 ADP1_online=0、status=Discharging、cycle_count=243。
+#       测量区间 7m32s，其中睡眠 6m28s、入睡前/唤醒后清醒约 64s；charge_now -37,000 µAh。
+# 记录口径：临时 systemd-sleep hook 放在 /etc/systemd/system-sleep 未被执行；本机 systemd-sleep
+#       只扫描 /usr/lib/systemd/system-sleep（strings 已确认）。因此本页 pre 为 19:47:03 手动快照、
+#       post 为 19:54:35 SSH 查询；睡眠/唤醒与 Wi-Fi 重连时间取 journal。电量含约 64s 清醒时间，
+#       不能当作精确 S3 功率；长睡眠/受控功耗待测。
+# 临时 hook 已删除；Wi-Fi MAC/IP、会话 ID、序列号已省略。
+
+===== pre snapshot 2026-12-23 19:47:03 CST epoch=1798026423 =====
+uptime=185.54
+kernel=7.3.9-1-cachyos
+boot_id=<uuid-redacted>
+cmdline=splash quiet zswap.enabled=0 nowatchdog rw rootflags=subvol=/@ root=UUID=<uuid-redacted>
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=40
+  charge_now=2616000
+  charge_full=5518000
+  charge_full_design=6700000
+  voltage_now=7175000
+  cycle_count=243
+ADP1_online=0
+wakealarm=
+lid=state:      open
+wakeup_irq=
+wifi=wlan0:connected:Home_5G
+lightdm=active
+hci0=present
+bcm5974=1
+brcmsmac=1
+snd_hda_codec_cs420x=1
+uvcvideo=1
+video=/dev/video0
+video=/dev/video1
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel PantherPoint HDMI;
+failed_units=0
+# 注：此快照在 Lid closed（19:47:27）前 24s；实际入睡前状态见下方 journal。
+
+===== post snapshot 2026-12-23 19:54:35 CST =====
+uptime=10 min（与 pre 同一 boot_id）
+boot_id=<uuid-redacted>
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=39
+  charge_now=2579000
+  charge_full=5518000
+  charge_full_design=6700000
+  voltage_now=7284000
+  cycle_count=243
+ADP1_online=0
+wakealarm=
+lid=state:      open
+wakeup_irq=
+wifi=wlan0:connected:Home_5G
+lightdm=active
+NetworkManager=active
+sshd=active
+gala=1306 /usr/bin/gala
+sessions=owner seat0 user tty/7（另有 owner manager/SSH session）
+hci0=present
+bcm5974=1
+brcmsmac=1
+snd_hda_codec_cs420x=1
+uvcvideo=1
+video=/dev/video0 /dev/video1
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel PantherPoint HDMI;
+failed_units=0
+
+===== journal notes =====
+Dec 23 19:47:27 mb-air-17 systemd-logind: Lid closed.
+Dec 23 19:47:27 mb-air-17 systemd-logind: Suspending...
+Dec 23 19:47:27 mb-air-17 kernel: PM: suspend entry (deep)
+Dec 23 19:47:27 mb-air-17 NetworkManager: wlan0 -> unmanaged（准备断电）
+Dec 23 19:53:55 mb-air-17 systemd-logind: Lid opened.
+Dec 23 19:53:55 mb-air-17 kernel: ACPI: PM: Waking up from system sleep state S3
+Dec 23 19:53:55 mb-air-17 kernel: PM: suspend exit
+Dec 23 19:53:55 mb-air-17 systemd-logind: Operation 'suspend' finished.
+Dec 23 19:53:55 mb-air-17 systemd-logind: 临时 LightDM greeter 会话创建（19:54:04 移除）；owner seat0 会话保留。
+Dec 23 19:53:58 mb-air-17 NetworkManager: wlan0 自动激活 Home_5G，DHCP/默认路由成功。
+Dec 23 19:54:00 管理面 SSH 恢复。
+# journal 时间窗口 19:47:27–19:53:55；watcher 侧 19:47:28 DOWN、19:54:00 UP。
+# NetworkManager 日志中的 MAC 地址与 IP 行已省略。
+
+===== 结论 =====
+- deep S3 合盖短睡眠功能通过：单次挂起、无重启、开盖唤醒；无需 LID0 wakeoff/sleep hook。
+- 唤醒后 Wi-Fi（brcmsmac）、LightDM/Pantheon 会话、蓝牙 hci0、CS4206/HDMI 音频、UVC 摄像头、
+  bcm5974、风扇/温度与 systemd 服务恢复，0 failed unit。
+- 电池供电下 capacity 40→39、charge_now -37,000 µAh（约 0.9% 容量点，含约 64s 清醒时间）；
+  未作精确 S3 功率结论。
+- 当前运行时 [deep]，但 cmdline 无 mem_sleep_default=deep；model.conf 的 SLEEP_MODE 仍留空。
+- 待做：用 /usr/lib/systemd/system-sleep hook 精确 pre/post 重测；长睡眠/功耗；Limine 持久化。

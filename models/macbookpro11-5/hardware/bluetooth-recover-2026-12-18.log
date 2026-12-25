@@ -1,0 +1,21 @@
+# MacBookPro11,5 — Apple USB 蓝牙温重启恢复测试（2026-12-18）
+#
+# 机器：CachyOS 7.3.9-1-cachyos；BCM20703A1 USB 05ac:8290；Linux 无 .hcd。
+# 现象：温重启后 btusb 首条 HCI reset 超时（BCM: Reset failed (-110)），
+#   hci0 存在但 BlueZ 报 No default controller available；
+#   /sys/bus/usb/devices/1-8/reset 在本机内核不存在，仅端口断电不能恢复。
+# 修复：apple-bt-recover.service 先对 xHCI port8 断电再上电，
+#   仍不可用时用 usbutils 的 usbreset 05ac:8290 做 USB 设备级 reset。
+# 实测（2026-12-18 17:07 温重启）：
+#   17:07:08 power-cycle 1-8 on usb1-port8
+#   17:07:21 reset 1-8 via usbreset 05ac:8290
+#   17:07:25 Bluetooth controller recovered after device reset
+#   service status active (exited, 0/SUCCESS)；bluetoothctl list 显示
+#   Controller AA:BB:CC:DD:EE:10 jason-j-macbook-pro [default]；systemctl --failed 为空。
+# 备注：手工 usbreset 05ac:8290 也可直接恢复；但需先确认设备存在且 usbutils 已安装。
+#   本修复对 05ac:8294（iMac17,1）同样适用；无需安装任何 macOS .hcd/.dfu。
+Dec 18 17:07:02 jason-j-macbook-pro systemd[1]: Starting Recover Apple Broadcom USB Bluetooth after warm reboot...
+Dec 18 17:07:08 jason-j-macbook-pro apple-bt-recover[735]: power-cycle 1-8 on usb1-port8
+Dec 18 17:07:21 jason-j-macbook-pro apple-bt-recover[735]: reset 1-8 via usbreset 05ac:8290
+Dec 18 17:07:25 jason-j-macbook-pro apple-bt-recover[735]: Bluetooth controller recovered after device reset
+Dec 18 17:07:25 jason-j-macbook-pro systemd[1]: Finished Recover Apple Broadcom USB Bluetooth after warm reboot.

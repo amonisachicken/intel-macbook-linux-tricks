@@ -1,0 +1,14 @@
+component	status	file	linux_target	source	sha256	note
+wifi-firmware	yes	share-firmware/wifi/C-4355__s-C1/hawaii.trx	brcm/brcmfmac4355c1-pcie.apple,hawaii.bin	/usr/share/firmware/wifi/C-4355__s-C1/hawaii.trx	396d62da84fb2eb01264165f2740913deca1289c4341f94afc300c978f749dee	必须从 macOS 取；linux-firmware 没有 apple 变体
+wifi-clm	yes	share-firmware/wifi/C-4355__s-C1/hawaii.clmb	brcm/brcmfmac4355c1-pcie.apple,hawaii.clm_blob	/usr/share/firmware/wifi/C-4355__s-C1/hawaii.clmb	bff2235a753c9c17312ad63626786f164d6d9748b6aef6fd2c00b3b157e1ad8f	CLM 监管域
+wifi-txcap	yes	share-firmware/wifi/C-4355__s-C1/hawaii.txcb	brcm/brcmfmac4355c1-pcie.apple,hawaii.txcap_blob	/usr/share/firmware/wifi/C-4355__s-C1/hawaii.txcb	9d2fd0125cd4eb6a73dbc0dfdf270dbd87618645511a682640c3845a1f41118a	TxCap 校准
+wifi-nvram	yes	share-firmware/wifi/C-4355__s-C1/P-hawaii_M-YSBC_V-u__m-4.3.txt	brcm/brcmfmac4355c1-pcie.apple,hawaii-YSBC-u-4.3.txt	/usr/share/firmware/wifi/C-4355__s-C1/P-hawaii-X2_M-YSBC_V-u__m-4.3.txt	45f9bc9979e3a56161a536a0bd93794ab7c145aef979669703f6a82f913923ae	本机实际请求的板级 NVRAM（含 MAC，勿公开）
+bluetooth	no	share-firmware/bluetooth/BCM4355-MiniDriver-uart.hex	-	/usr/share/firmware/bluetooth/	-	UART + 芯片 ROM；t2linux firmware.sh 明确跳过；不要转成 .hcd
+camera	no	-	uvcvideo	T2 UVC 05ac:8514	-	T2 以 UVC 暴露 FaceTime HD，无需固件；不要装 facetimehd
+audio	no	-	t2bce + apple-t2-audio-config	-	-	无 HDA codec 固件；扬声器布局靠 t2bce/机型配置
+keyboard-trackpad	no	-	t2bce	-	-	T2 的虚拟 USB；applespi 不适用
+fan	no	-	t2fanrd	-	-	mbpfan 不适用
+ssd-controller	ref	standalone/t302/	-	/usr/standalone/firmware/t302/	-	ANS2 on-flash 固件镜像（按 NAND 型号分 .pak）；Linux 不用，救砖参照
+thunderbolt	ref	efi/APPLE/UPDATERS/MULTIUPDATER/Mac-226CB3C6A851A671-C0_16.2.0-C1_47.5-R0.bin	-	ESP EFI/APPLE/UPDATERS	-	雷电控制器固件更新载荷（本机 TB 固件 47.5）；Linux 不刷
+efi-smc	no	efi/Firmware.scap	-	ESP EFI/APPLE/EXTENSIONS/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	EFI/SMC 更新胶囊；与 13,2 备份同一份（哈希相同）
+bridgeos	不可得	-	-	-	-	T2 自身 bridgeOS 23P6068 不在磁盘上，只能 macOS 更新 / Configurator DFU

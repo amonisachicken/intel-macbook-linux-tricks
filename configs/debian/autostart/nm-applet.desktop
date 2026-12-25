@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=NetworkManager Applet
+Comment=NetworkManager notification area applet
+Exec=/usr/local/bin/nm-applet-delayed
+Icon=nm-applet
+Terminal=false
+NoDisplay=true
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

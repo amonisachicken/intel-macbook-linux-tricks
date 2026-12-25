@@ -1,0 +1,11 @@
+--- a/applets/xfce4-plugin-appmenu.vala
++++ b/applets/xfce4-plugin-appmenu.vala
+@@ -43,7 +43,7 @@
+             stderr.printf("Xfconf init failed. Configuration will not be saved.\n");
+         }
+         this.shrink = true;
+-        this.set_expand(true);
++        this.set_expand(false);
+         widget.show();
+     }
+     public override void configure_plugin()

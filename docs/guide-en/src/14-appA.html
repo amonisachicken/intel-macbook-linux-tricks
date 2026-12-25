@@ -1,0 +1,87 @@
+<!-- ======================================================================
+     APPENDIX A — COMMAND CHEAT SHEET
+     ====================================================================== -->
+
+<section class="appendix" id="appA">
+  <div class="chapter-kicker">Appendix A</div>
+  <h1>Command cheat sheet</h1>
+  <p class="lede">
+    The commands and paths you will actually need again. Everything here is
+    explained in the chapters above; this page is for the day you do not want to
+    reread them.
+  </p>
+
+  <h2>A.1 Where things live</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:44%">Path</th><th>What it controls</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/etc/default/limine</code></td><td>Kernel command line for Limine; edit, then run <code>sudo limine-mkinitcpio</code>.</td></tr>
+      <tr><td><code>/boot/limine.conf</code></td><td>Boot menu, timeout, default entry. Entries start at 1.</td></tr>
+      <tr><td><code>/etc/modprobe.d/</code></td><td>Module options and blacklists. Keep <code>8250_dw</code> out of this directory.</td></tr>
+      <tr><td><code>/etc/modules-load.d/</code></td><td>Modules loaded at boot: <code>apple-bluetooth.conf</code>, optional <code>facetimehd.conf</code> (not used here).</td></tr>
+      <tr><td><code>/etc/keyd/macbook.conf</code></td><td>Cmd→Ctrl, right Cmd→Super, brightness keys.</td></tr>
+      <tr><td><code>/etc/mbpfan.conf</code></td><td>Fan curve: 55 °C low, 72 °C high, 85 °C max.</td></tr>
+      <tr><td><code>/etc/NetworkManager/conf.d/99-macbook-wifi-powersave.conf</code></td><td>Disables Wi-Fi power saving.</td></tr>
+      <tr><td><code>/etc/lightdm/lightdm.conf.d/50-pantheon.conf</code></td><td>Pantheon greeter and Wayland session.</td></tr>
+      <tr><td><code>/etc/tlp.d/50-macbook.conf</code></td><td>Optional TLP power profile; disable PPD if used.</td></tr>
+      <tr><td><code>/var/lib/dkms/</code></td><td>DKMS build trees and <code>make.log</code> when a module fails.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>A.2 Commands by job</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:28%">Job</th><th>Command</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Full update</td><td><code>sudo pacman -Syu &amp;&amp; paru -Syu</code></td></tr>
+      <tr><td>Mirror ranking</td><td><code>sudo cachyos-rate-mirrors</code> (or CachyOS Hello)</td></tr>
+      <tr><td>Audio DKMS status</td><td><code>dkms status</code></td></tr>
+      <tr><td>Rebuild DKMS</td><td><code>sudo dkms autoinstall</code></td></tr>
+      <tr><td>Audio devices</td><td><code>aplay -l</code>; <code>pavucontrol</code></td></tr>
+      <tr><td>Bluetooth</td><td><code>bluetoothctl show</code>; <code>bluetoothctl</code></td></tr>
+      <tr><td>Wi-Fi power</td><td><code>iw dev wlan0 get power_save</code></td></tr>
+      <tr><td>Sleep mode</td><td><code>cat /sys/power/mem_sleep</code></td></tr>
+      <tr><td>Regenerate Limine</td><td><code>sudo limine-mkinitcpio</code></td></tr>
+      <tr><td>Snapshot</td><td><code>sudo snapper -c root create -d "name"</code></td></tr>
+      <tr><td>List snapshots</td><td><code>sudo snapper -c root list</code></td></tr>
+      <tr><td>TRIM</td><td><code>sudo systemctl enable --now fstrim.timer</code></td></tr>
+      <tr><td>Fan / temperature</td><td><code>sensors</code>; <code>systemctl status mbpfan</code></td></tr>
+      <tr><td>Key remap check</td><td><code>keyd check</code>; <code>keyd monitor</code></td></tr>
+      <tr><td>Thunderbolt</td><td><code>boltctl list</code>; <code>boltctl authorize &lt;uuid&gt;</code></td></tr>
+      <tr><td>Chroot from live USB</td><td><code>sudo cachy-chroot</code></td></tr>
+      <tr><td>Failed services</td><td><code>systemctl --failed</code></td></tr>
+      <tr><td>Errors this boot</td><td><code>journalctl -b -p err</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>A.3 Packages named in this guide</h2>
+  <table class="compact small-table">
+    <thead>
+      <tr><th style="width:34%">Package</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>paru</code></td><td>CachyOS repository (AUR helper)</td></tr>
+      <tr><td><code>linux-cachyos-lts</code>, <code>linux-cachyos-lts-headers</code></td><td>CachyOS repository</td></tr>
+      <tr><td><code>snd-hda-macbookpro-dkms-git</code></td><td>AUR / GitHub <code>davidjo/snd_hda_macbookpro</code></td></tr>
+      <tr><td><code>mbpfan</code></td><td>AUR / GitHub <code>linux-on-mac/mbpfan</code></td></tr>
+      <tr><td><code>keyd</code></td><td>Arch extra / GitHub <code>rvaiya/keyd</code></td></tr>
+      <tr><td><code>pantheon</code>, <code>lightdm-pantheon-greeter</code></td><td>Arch extra</td></tr>
+      <tr><td><code>intel-media-driver</code>, <code>libva-utils</code></td><td>Arch extra</td></tr>
+      <tr><td><code>noto-fonts-cjk</code>, <code>ttf-liberation</code>, <code>ttf-carlito</code></td><td>Arch extra</td></tr>
+      <tr><td><code>cups</code>, <code>cups-pdf</code>, <code>system-config-printer</code></td><td>Arch extra</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout danger">
+    <div class="label">Do not install</div>
+    <p>
+      <code>bcm4350-firmware</code>, <code>broadcom-wl</code>,
+      <code>facetimehd</code>, <code>facetimehd-firmware</code>, or any package
+      that drops a <code>BCM.hcd</code> into <code>/lib/firmware/brcm/</code>.
+      None of them match this machine.
+    </p>
+  </div>
+</section>

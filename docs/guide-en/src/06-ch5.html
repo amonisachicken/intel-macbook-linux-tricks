@@ -1,0 +1,192 @@
+<!-- ======================================================================
+     CHAPTER 5
+     ====================================================================== -->
+
+<section class="chapter" id="ch5">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part II · Install</div>
+    <div class="chapter-number">05</div>
+    <h1>Install CachyOS</h1>
+    <p class="lede">
+      The installer is the only point where a wrong click can cost you the macOS
+      partition. Everything else in this guide is recoverable. Read the partition
+      summary twice, keep the Apple ESP out of it, and let the installer create
+      the 4 GiB <code>/boot</code> that Limine needs.
+    </p>
+  </div>
+
+  <h2>5.1 Boot the live environment and test it</h2>
+  <p>
+    After selecting <strong>EFI Boot</strong>, the CachyOS live desktop appears.
+    Before opening the installer, spend five minutes proving that the important
+    hardware works in the live kernel:
+  </p>
+  <ul class="check">
+    <li>The keyboard types and the trackpad moves the pointer.</li>
+    <li>The display is readable at the default resolution; no flicker or black bars.</li>
+    <li>Wi-Fi networks are visible and you can connect to yours.</li>
+    <li>The Mac is on the charger and the battery is not about to die.</li>
+  </ul>
+  <p>
+    Audio will probably <em>not</em> work in the live session. That is expected:
+    the CS8409 driver is installed later. Do not judge the install by the live
+    session’s silence.
+  </p>
+
+  <h2>5.2 If the live session has no Wi-Fi</h2>
+  <p>
+    The live kernel normally binds <code>brcmfmac</code> and finds the BCM4350.
+    If it does not, get online another way; the installer cannot proceed
+    offline.
+  </p>
+  <div class="code">
+    <div class="code-label">live session · terminal</div>
+    <pre># Is the driver bound?
+lspci -nnk | grep -A3 -i network
+dmesg | grep -i brcmfmac
+rfkill list
+
+# Is NetworkManager awake?
+nmcli device status
+nmcli device wifi list
+nmcli device wifi connect "YOUR_SSID" password "YOUR_PASSWORD"</pre>
+  </div>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:32%">Fallback</th><th>How</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>USB-C Ethernet adapter</td><td>The most reliable option. NetworkManager should bring up <code>enp…</code> automatically.</td></tr>
+      <tr><td>Phone USB tethering</td><td>Connect the phone by cable, enable USB tethering, and wait for a new <code>usb0</code>/<code>enp…</code> interface.</td></tr>
+      <tr><td>Different USB-C port</td><td>The two ports are separate controllers; one may be more reliable with a marginal adapter.</td></tr>
+      <tr><td>Skip and retry</td><td>If you cannot get online, stop. Do not start an online install with no network; it will fail in a confusing place.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.3 The installer, screen by screen</h2>
+  <p>
+    CachyOS uses the Calamares installer. The exact wording moves between
+    releases, but the decisions are stable:
+  </p>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:27%">Screen</th><th>Choose / do</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Language and locale</td><td>English (or your language), <code>en_US.UTF-8</code> if unsure. Set the correct timezone and keyboard layout now.</td></tr>
+      <tr><td>Keyboard</td><td><code>us</code> for the standard Mac ANSI keyboard; choose your local layout if it differs. You can change it later with <code>localectl</code>.</td></tr>
+      <tr><td>Desktop environment</td><td>Choose the smallest option offered (minimal / no desktop). If that is not available, choose <strong>KDE Plasma</strong> as a working fallback. Do not select two desktops; Pantheon is added in §8.</td></tr>
+      <tr><td>Filesystem</td><td><strong>btrfs</strong> with zstd compression. It enables snapshots, which are your rollback path.</td></tr>
+      <tr><td>Bootloader</td><td><strong>Limine</strong> (CachyOS default, snapshot integration). GRUB is the fallback if you need an encrypted <code>/boot</code> or a different layout.</td></tr>
+      <tr><td>Swap</td><td><strong>zram</strong>. Do not create a swap partition. Do not enable hibernation on this machine.</td></tr>
+      <tr><td>Encryption</td><td>Optional LUKS for the root filesystem. Keep <code>/boot</code> unencrypted so Limine can read it. If dual booting, never encrypt or format the Apple ESP.</td></tr>
+      <tr><td>Secure Boot</td><td>Off. Macs do not use PC-style Secure Boot for Linux; there is nothing to enroll.</td></tr>
+      <tr><td>User account</td><td>Create your user, add it to <code>wheel</code>, and set a password. This is the account you will use for <code>sudo</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.4 Single-system layout</h2>
+  <p>
+    Use this if you have decided to remove macOS. Choose the installer’s
+    “erase disk” option and let it create the layout automatically. Confirm in
+    the summary that it creates a FAT32 <code>/boot</code> of about 4 GiB and a
+    btrfs root that fills the rest of the disk.
+  </p>
+  <div class="disk">
+    <div class="seg boot" style="width:22%"><strong>/boot</strong>FAT32 · 4 GiB</div>
+    <div class="seg root" style="width:78%"><strong>/</strong>btrfs · rest of disk</div>
+  </div>
+  <p class="disk-caption">
+    Single-system layout. The installer creates its own EFI/boot partition; the
+    old Apple ESP disappears with macOS. This is the simplest and most robust
+    layout, and the one used by the reference install.
+  </p>
+
+  <div class="callout warn">
+    <div class="label">Check the summary before you click Install</div>
+    <p>
+      Make sure the target is the internal NVMe disk (usually
+      <code>/dev/nvme0n1</code>), not the USB stick and not an external backup
+      drive. The installer will show the device model and size; read them.
+    </p>
+  </div>
+
+  <h2>5.5 Dual-boot layout</h2>
+  <p>
+    Use manual partitioning. The goal is a new FAT32 <code>/boot</code> in the
+    free space at the end of the disk, a btrfs root next to it, and an untouched
+    Apple ESP at the start.
+  </p>
+  <div class="disk">
+    <div class="seg efi" style="width:15%"><strong>Apple ESP</strong>209.7 MB · do not touch</div>
+    <div class="seg macos" style="width:32%"><strong>macOS</strong>APFS · keep</div>
+    <div class="seg free" style="width:12%"><strong>free</strong>from macOS shrink</div>
+    <div class="seg boot" style="width:13%"><strong>/boot</strong>FAT32 · 4 GiB</div>
+    <div class="seg root" style="width:28%"><strong>/</strong>btrfs · rest</div>
+  </div>
+  <p class="disk-caption">
+    Dual-boot layout. The new <code>/boot</code> is a second EFI system
+    partition for Limine; the Apple ESP continues to boot macOS.
+  </p>
+
+  <ol>
+    <li>In the installer’s manual partitioning screen, select the free space at the end of the internal disk.</li>
+    <li>Create a <strong>4096 MiB</strong> partition, filesystem <strong>FAT32</strong>, mount point <code>/boot</code>, and set the <strong>boot</strong>/<strong>esp</strong> flag.</li>
+    <li>Create a <strong>btrfs</strong> partition in the remaining free space, mount point <code>/</code>. Accept the installer’s default subvolume layout.</li>
+    <li>Do not create a swap partition. zram is enough; hibernation is not supported reliably on this machine.</li>
+    <li>Do not select, format, or change the Apple ESP (<code>disk0s1</code>) or the macOS APFS partition.</li>
+    <li>Install Limine. If you choose GRUB instead, make the new ESP at least 512 MiB and mount it at <code>/boot/efi</code>; the 4 GiB partition satisfies that too.</li>
+  </ol>
+
+  <div class="callout danger">
+    <div class="label">The “EFI partition too small” error</div>
+    <p>
+      If the installer complains that the EFI partition is too small, it is
+      almost certainly trying to use the Apple ESP. Go back, create the new
+      4 GiB FAT32 partition, and mount <em>that</em> at <code>/boot</code>. Do not
+      format <code>disk0s1</code> to make the error go away.
+    </p>
+  </div>
+
+  <h2>5.6 Finish and reboot</h2>
+  <ol>
+    <li>Start the install and let it download packages. This is the slow part; keep the charger connected.</li>
+    <li>When it finishes, choose “Restart now” and remove the USB stick when the screen goes dark.</li>
+    <li>Hold <kbd>Option</kbd> at the next boot. You should see the macOS entry (if kept) and a CachyOS/Limine entry.</li>
+    <li>Select CachyOS. If Limine shows a menu, choose the default <code>linux-cachyos</code> entry.</li>
+    <li>Log in with the user you created. Continue to chapter 6.</li>
+  </ol>
+
+  <h2>5.7 If the first boot is a black screen</h2>
+  <p>
+    Some Kaby Lake panels flicker or go black under <code>i915</code> Panel
+    Self Refresh. Get in once with <code>nomodeset</code>, then disable PSR
+    permanently.
+  </p>
+  <div class="code">
+    <div class="code-label">Limine boot menu</div>
+    <pre># At the Limine menu, highlight the CachyOS entry and press "e".
+# Append this to the kernel command line:
+nomodeset
+
+# Boot. Once you are in a desktop, make the real fix persistent:
+# edit /etc/default/limine and add i915.enable_psr=0 to KERNEL_CMDLINE[default]
+# then regenerate:
+sudo limine-mkinitcpio
+sudo reboot</pre>
+  </div>
+  <p class="footnote">
+    If you chose GRUB, the persistent fix goes in
+    <code>/etc/default/grub</code> (<code>GRUB_CMDLINE_LINUX_DEFAULT</code>),
+    followed by <code>sudo grub-mkconfig -o /boot/grub/grub.cfg</code>.
+  </p>
+
+  <h2>5.8 What “done” looks like</h2>
+  <ul class="check">
+    <li>CachyOS boots from the internal disk without the USB stick.</li>
+    <li>macOS still boots from the Option menu (if you kept it).</li>
+    <li>You can log in at the desktop or a TTY.</li>
+    <li>The network is up, or you know how to bring it up.</li>
+    <li>You have not yet installed any “MacBook fix” script from a random website.</li>
+  </ul>
+</section>

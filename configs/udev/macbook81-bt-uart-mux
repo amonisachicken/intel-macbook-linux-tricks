@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""MacBook8,1: route the LPSS UART (PCI 00:15.5) to the Broadcom Bluetooth controller.
+
+On the MacBook8,1 the LPSS UART is muxed between the Bluetooth controller
+(BCM4350C0, ACPI \\_SB.PCI0.URT0.BLTH) and the SSD debug port.  The select
+line is PCH GPIO 36.  Nothing in the DSDT or in Linux drives it, so the pad
+keeps whatever level the firmware left behind.  When it is high the UART is
+connected to the SSD debug port: hci_uart_bcm binds BLTH, hci0 is created,
+but every HCI command times out and the controller's CTS stays low.
+
+Apple's DSDT exposes the PCH GPIO as a SystemIO region at GPBS (0x0800) with
+one 8-byte register block per pad starting at offset 0x100 (pad N at
+GPBS + 0x100 + 8*N).  Byte 0 of the block holds the Apple fields
+GU (bit 0: pad used as GPIO/output), GD (bit 2: output level) and
+GI (bit 3: input level).  Driving the pad low (GU=1, GD=0) selects the
+Bluetooth controller.
+
+Usage: macbook81-bt-uart-mux [--iobase 0x800] [--gpio 36] [--check]
+"""
+import argparse
+import os
+import sys
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--iobase", type=lambda v: int(v, 0), default=0x0800)
+ap.add_argument("--gpio", type=int, default=36)
+ap.add_argument("--check", action="store_true", help="only report the pad state")
+a = ap.parse_args()
+
+GU, GD, GI = 0x01, 0x04, 0x08
+port = a.iobase + 0x100 + 8 * a.gpio
+
+try:
+    fd = os.open("/dev/port", os.O_RDWR)
+except OSError as e:
+    sys.exit("macbook81-bt-uart-mux: cannot open /dev/port: %s" % e)
+try:
+    cur = os.pread(fd, 1, port)[0]
+finally:
+    os.close(fd)
+
+if a.check:
+    print("GPIO%d @0x%03x: GU=%d GD=%d GI=%d -> %s" % (
+        a.gpio, port, bool(cur & GU), bool(cur & GD), bool(cur & GI),
+        "Bluetooth" if (cur & GU) and not (cur & GD) else "not driven low (SSD debug side / floating)"))
+    sys.exit(0)
+
+want = (cur | GU) & ~GD
+if want == cur:
+    print("GPIO%d already selects Bluetooth (0x%02x)" % (a.gpio, cur))
+    sys.exit(0)
+fd = os.open("/dev/port", os.O_RDWR)
+try:
+    os.pwrite(fd, bytes([want]), port)
+    now = os.pread(fd, 1, port)[0]
+finally:
+    os.close(fd)
+if not (now & GU) or (now & GD):
+    sys.exit("macbook81-bt-uart-mux: GPIO%d did not accept 0x%02x (reads 0x%02x)" % (a.gpio, want, now))
+print("GPIO%d: 0x%02x -> 0x%02x (UART muxed to Bluetooth)" % (a.gpio, cur, now))

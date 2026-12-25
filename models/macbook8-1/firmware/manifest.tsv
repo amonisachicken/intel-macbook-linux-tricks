@@ -1,0 +1,5 @@
+component	status	file	linux_target	source	sha256	note
+wifi	no	-	brcm/brcmfmac4350c2-pcie.bin	linux-firmware / 内核驱动	-	BCM4350C2：linux-firmware 已有固件；macOS 不提供 Linux 可用的 clm_blob，部分 5GHz 信道可能受限
+bluetooth	no	-	-	macOS /usr/share/firmware/bluetooth	-	Linux 由 UART/USB/内核驱动处理；不要复制 .hex/.dfu/.hcd
+camera	unverified	facetimehd/firmware.bin	facetimehd/firmware.bin	/System/Library/Extensions/AppleCameraInterface.kext/Contents/MacOS/AppleCameraInterface 的 __DATA,ISP_FIRMWARE 段	504fcf1565bf10d61b31a12511226ae51991fb55d480f82de202a2f7ee9c966e	BCM1570 ISP 固件；未通过项目已验证的 5.60.0 哈希校验，勿直接替换
+t2	info	-	-	ioreg / SPiBridgeDataType	-	无 T2

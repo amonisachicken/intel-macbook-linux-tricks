@@ -1,0 +1,945 @@
+/* ==========================================================================
+   MacBook Pro 2017 / CachyOS Revival Guide — print stylesheet
+   WeasyPrint 70 / A4
+   ========================================================================== */
+
+@page {
+  size: A4;
+  margin: 19mm 17mm 17mm 17mm;
+
+  @top-left {
+    content: string(chapter);
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 7.2pt;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7a889c;
+    vertical-align: bottom;
+    padding-bottom: 2.5mm;
+  }
+
+  @top-right {
+    content: "MACBOOK REVIVED  ·  FIELD GUIDE 01";
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 7.2pt;
+    letter-spacing: 0.12em;
+    color: #a4b0c0;
+    vertical-align: bottom;
+    padding-bottom: 2.5mm;
+  }
+
+  @bottom-left {
+    content: "MacBookPro14,1  ·  CachyOS";
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 6.8pt;
+    letter-spacing: 0.05em;
+    color: #a4b0c0;
+    vertical-align: top;
+    padding-top: 2.5mm;
+  }
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 7.2pt;
+    color: #6f7d92;
+    vertical-align: top;
+    padding-top: 2.5mm;
+  }
+}
+
+@page cover {
+  margin: 0;
+  background: #0b1220;
+
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@page front {
+  @top-left { content: "FRONT MATTER"; }
+}
+
+@page appendix {
+  @top-left { content: "APPENDICES"; }
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+html {
+  font-size: 9.35pt;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Noto Sans", sans-serif;
+  font-size: 9.35pt;
+  line-height: 1.5;
+  color: #1d2735;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+
+p {
+  margin: 0 0 2.7mm;
+  text-align: left;
+  orphans: 3;
+  widows: 3;
+}
+
+p.lead {
+  font-size: 10.6pt;
+  line-height: 1.52;
+  color: #46566d;
+}
+
+a {
+  color: #0b5fc6;
+  text-decoration: none;
+  border-bottom: 0.45pt solid #a9c9f2;
+}
+
+strong {
+  font-weight: 600;
+  color: #0f1b2c;
+}
+
+em {
+  font-style: italic;
+}
+
+small {
+  font-size: 8.2pt;
+  color: #6f7d92;
+}
+
+hr {
+  border: none;
+  border-top: 0.5pt solid #dde4ee;
+  margin: 6mm 0;
+}
+
+/* --------------------------------------------------------------------------
+   Cover
+   -------------------------------------------------------------------------- */
+
+.cover {
+  page: cover;
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 20mm 20mm 16mm;
+  background:
+    radial-gradient(circle at 78% 10%, rgba(31, 111, 235, 0.30) 0, rgba(31, 111, 235, 0) 42%),
+    radial-gradient(circle at 10% 84%, rgba(15, 157, 118, 0.18) 0, rgba(15, 157, 118, 0) 38%),
+    #0b1220;
+  color: #eef4ff;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover .brand-row {
+  display: table;
+  width: 100%;
+}
+
+.cover .brand,
+.cover .edition {
+  display: table-cell;
+  font-size: 7.2pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8ea6c6;
+}
+
+.cover .edition {
+  text-align: right;
+  color: #6f88aa;
+}
+
+.cover .rule {
+  height: 0.6pt;
+  background: linear-gradient(to right, #3f628e, rgba(63, 98, 142, 0.05));
+  margin: 4mm 0 14mm;
+}
+
+.cover .kicker {
+  font-size: 8pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #55d6b0;
+  margin-bottom: 5mm;
+}
+
+.cover h1 {
+  font-family: "Inter Display", "Inter", "Noto Sans", sans-serif;
+  font-size: 35pt;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  color: #f7faff;
+  margin: 0 0 6mm;
+  max-width: 158mm;
+}
+
+.cover h1 .thin {
+  font-weight: 300;
+  color: #a9c0dd;
+}
+
+.cover .subtitle {
+  font-size: 12.4pt;
+  line-height: 1.5;
+  color: #b9c9dd;
+  max-width: 142mm;
+  margin: 0 0 7mm;
+}
+
+.cover .chips {
+  margin: 0 0 4mm;
+}
+
+.cover .chip {
+  display: inline-block;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 7.2pt;
+  letter-spacing: 0.03em;
+  color: #c9d8ea;
+  border: 0.5pt solid #334a69;
+  border-radius: 1.2mm;
+  padding: 1.2mm 2.4mm;
+  margin: 0 1.4mm 1.6mm 0;
+  background: rgba(20, 35, 58, 0.72);
+}
+
+.cover .art {
+  position: absolute;
+  left: 14mm;
+  bottom: 30mm;
+  width: 182mm;
+}
+
+.cover .foot {
+  position: absolute;
+  left: 20mm;
+  right: 20mm;
+  bottom: 13mm;
+  font-size: 7.2pt;
+  letter-spacing: 0.06em;
+  color: #6f88aa;
+}
+
+.cover .foot .right {
+  float: right;
+  color: #8ea6c6;
+}
+
+/* --------------------------------------------------------------------------
+   Front matter
+   -------------------------------------------------------------------------- */
+
+.front {
+  page: front;
+  break-before: page;
+}
+
+.front h1,
+.toc h1 {
+  font-family: "Inter Display", "Inter", "Noto Sans", sans-serif;
+  font-size: 24pt;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #0d1a2b;
+  margin: 0 0 3mm;
+}
+
+.front .kicker,
+.toc .kicker {
+  font-size: 7.4pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1f6feb;
+  margin-bottom: 3mm;
+}
+
+.front .lede,
+.toc .lede {
+  font-size: 10.8pt;
+  line-height: 1.5;
+  color: #4a5a70;
+  max-width: 156mm;
+  margin-bottom: 5mm;
+}
+
+/* --------------------------------------------------------------------------
+   Table of contents
+   -------------------------------------------------------------------------- */
+
+.toc {
+  page: front;
+  break-before: page;
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc li {
+  border-bottom: 0.45pt dotted #cfd8e5;
+  padding: 1.55mm 0 1.1mm;
+}
+
+.toc li.part {
+  border-bottom: none;
+  padding: 4mm 0 0.9mm;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #7a889c;
+}
+
+.toc li a {
+  color: #1d2735;
+  border-bottom: none;
+  font-weight: 500;
+}
+
+.toc li a::after {
+  content: leader(".") target-counter(attr(href), page);
+  color: #1f6feb;
+  font-weight: 600;
+  font-size: 8.6pt;
+}
+
+.toc li .num {
+  display: inline-block;
+  width: 9mm;
+  color: #8a97a9;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 7.8pt;
+}
+
+/* --------------------------------------------------------------------------
+   Chapters
+   -------------------------------------------------------------------------- */
+
+.chapter {
+  break-before: page;
+}
+
+.chapter-head {
+  border-top: 2.6pt solid #1f6feb;
+  padding-top: 3.6mm;
+  margin-bottom: 4.6mm;
+}
+
+.chapter-kicker {
+  font-size: 7.3pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1f6feb;
+  margin-bottom: 1.6mm;
+}
+
+.chapter-number {
+  float: right;
+  font-family: "Inter Display", "Inter", sans-serif;
+  font-size: 43pt;
+  line-height: 0.85;
+  font-weight: 700;
+  color: #e2eaf6;
+  margin: -2mm 0 0 8mm;
+}
+
+.chapter h1 {
+  font-family: "Inter Display", "Inter", "Noto Sans", sans-serif;
+  font-size: 24.5pt;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #0d1a2b;
+  margin: 0 0 2.6mm;
+  string-set: chapter content();
+}
+
+.chapter .lede {
+  font-size: 10.5pt;
+  line-height: 1.52;
+  color: #4a5a70;
+  max-width: 154mm;
+  margin: 0;
+}
+
+h2 {
+  font-size: 13.4pt;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: #122033;
+  margin: 6mm 0 2.2mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.55pt solid #dfe6f0;
+  break-after: avoid;
+}
+
+h3 {
+  font-size: 10.6pt;
+  line-height: 1.3;
+  color: #1b2b42;
+  margin: 4.8mm 0 1.5mm;
+  break-after: avoid;
+}
+
+h4 {
+  font-size: 9.6pt;
+  color: #31445e;
+  margin: 3.8mm 0 1.2mm;
+  break-after: avoid;
+}
+
+h2 .sub,
+h3 .sub {
+  font-weight: 400;
+  color: #7a889c;
+}
+
+/* --------------------------------------------------------------------------
+   Callouts
+   -------------------------------------------------------------------------- */
+
+.callout {
+  border-left: 3pt solid #1f6feb;
+  background: #f3f7fe;
+  padding: 3mm 4mm 2.8mm;
+  margin: 4mm 0;
+  break-inside: auto;
+}
+
+.callout .label {
+  font-size: 6.9pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1f6feb;
+  margin-bottom: 1.2mm;
+  break-after: avoid;
+}
+
+.callout p:last-child,
+.callout ul:last-child,
+.callout ol:last-child {
+  margin-bottom: 0;
+}
+
+.callout.warn {
+  border-color: #d97706;
+  background: #fff8ec;
+}
+
+.callout.warn .label { color: #b45309; }
+
+.callout.danger {
+  border-color: #dc2626;
+  background: #fff4f4;
+}
+
+.callout.danger .label { color: #b42318; }
+
+.callout.ok {
+  border-color: #0f9d76;
+  background: #effbf7;
+}
+
+.callout.ok .label { color: #087a5b; }
+
+.callout.field {
+  border-color: #7c3aed;
+  background: #f8f5ff;
+}
+
+.callout.field .label { color: #6d28d9; }
+
+.callout.note {
+  border-color: #64748b;
+  background: #f7f9fc;
+}
+
+.callout.note .label { color: #475569; }
+
+/* --------------------------------------------------------------------------
+   Code
+   -------------------------------------------------------------------------- */
+
+.code {
+  background: #0f172a;
+  border-radius: 1.6mm;
+  margin: 3mm 0 3.8mm;
+  break-inside: auto;
+  overflow: hidden;
+}
+
+.code-label {
+  background: #1a2942;
+  color: #8fb6ff;
+  font-family: "Inter", sans-serif;
+  font-size: 6.6pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 1.5mm 3mm 1.3mm;
+  break-after: avoid;
+}
+
+.code pre {
+  margin: 0;
+  padding: 3mm 3.4mm 3.2mm;
+  font-family: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+  font-size: 7.7pt;
+  line-height: 1.48;
+  color: #e6edf7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  hyphens: none;
+}
+
+.code pre .c {
+  color: #8aa0bd;
+}
+
+code {
+  font-family: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+  font-size: 8.3pt;
+  color: #0b3b66;
+  background: #eef3f9;
+  padding: 0.2mm 1mm;
+  border-radius: 0.8mm;
+  hyphens: none;
+}
+
+.code code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+kbd {
+  font-family: "Inter", sans-serif;
+  font-size: 7.8pt;
+  font-weight: 600;
+  color: #253750;
+  background: #eef2f8;
+  border: 0.5pt solid #cbd6e4;
+  border-bottom-width: 1.2pt;
+  border-radius: 1mm;
+  padding: 0.3mm 1.3mm;
+}
+
+/* --------------------------------------------------------------------------
+   Tables
+   -------------------------------------------------------------------------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2.9mm 0 4.2mm;
+  font-size: 8.2pt;
+  line-height: 1.4;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th {
+  text-align: left;
+  font-size: 6.9pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5d6c82;
+  background: #f1f5fa;
+  padding: 1.9mm 2.1mm;
+  border-bottom: 0.6pt solid #d7e0ec;
+  vertical-align: bottom;
+}
+
+td {
+  padding: 1.85mm 2.1mm;
+  border-bottom: 0.45pt solid #e7ecf3;
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) td {
+  background: #fafbfd;
+}
+
+td code,
+th code {
+  font-size: 7.8pt;
+}
+
+table.compact {
+  font-size: 7.95pt;
+}
+
+table.compact td {
+  padding: 1.55mm 1.9mm;
+}
+
+table.spec-table td:first-child {
+  width: 28%;
+  color: #5d6c82;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Pills / status
+   -------------------------------------------------------------------------- */
+
+.pill {
+  display: inline-block;
+  font-family: "Inter", sans-serif;
+  font-size: 6.7pt;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.55mm 1.55mm 0.65mm;
+  border-radius: 1.6mm;
+  white-space: nowrap;
+}
+
+.pill.ok { background: #e2f6ee; color: #087a5b; }
+.pill.warn { background: #fff0d6; color: #985600; }
+.pill.no { background: #fdeaea; color: #b42318; }
+.pill.info { background: #e8f1fd; color: #1459ad; }
+.pill.gray { background: #eef1f5; color: #59677a; }
+
+/* --------------------------------------------------------------------------
+   Lists
+   -------------------------------------------------------------------------- */
+
+ul, ol {
+  margin: 1.8mm 0 3.4mm;
+  padding-left: 5mm;
+}
+
+li {
+  margin-bottom: 1.15mm;
+}
+
+li p {
+  margin-bottom: 1.4mm;
+}
+
+ul.tight li,
+ol.tight li {
+  margin-bottom: 0.55mm;
+}
+
+ul.check {
+  list-style: none;
+  padding-left: 0;
+}
+
+ul.check li {
+  position: relative;
+  padding-left: 5.2mm;
+}
+
+ul.check li::before {
+  content: "";
+  position: absolute;
+  left: 0.2mm;
+  top: 1.25mm;
+  width: 2.5mm;
+  height: 2.5mm;
+  border: 0.55pt solid #1f6feb;
+  border-radius: 0.5mm;
+  background: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Layout helpers
+   -------------------------------------------------------------------------- */
+
+.keep {
+  break-inside: avoid;
+}
+
+.page-break {
+  break-before: page;
+}
+
+.cols {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 3.2mm 0;
+  margin: 3mm 0 4mm;
+}
+
+.col {
+  display: table-cell;
+  vertical-align: top;
+  width: 50%;
+}
+
+.card {
+  background: #f7f9fc;
+  border: 0.5pt solid #e0e7f0;
+  border-top: 2.4pt solid #1f6feb;
+  padding: 3.4mm 3.8mm 3mm;
+  break-inside: avoid;
+}
+
+.card.green { border-top-color: #0f9d76; }
+.card.amber { border-top-color: #d97706; }
+.card.purple { border-top-color: #7c3aed; }
+.card.red { border-top-color: #dc2626; }
+
+.card h3 {
+  margin: 0 0 1.4mm;
+  font-size: 10.2pt;
+}
+
+.card p:last-child,
+.card ul:last-child {
+  margin-bottom: 0;
+}
+
+.card .tag {
+  font-size: 6.6pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a889c;
+  margin-bottom: 1.4mm;
+}
+
+.roadmap {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 2mm 0;
+  margin: 4mm 0 5mm;
+}
+
+.roadmap .step {
+  display: table-cell;
+  vertical-align: top;
+  background: #f6f8fc;
+  border-top: 2.4pt solid #1f6feb;
+  padding: 2.8mm 2.6mm 3mm;
+}
+
+.roadmap .step:nth-child(2) { border-top-color: #0f9d76; }
+.roadmap .step:nth-child(3) { border-top-color: #d97706; }
+.roadmap .step:nth-child(4) { border-top-color: #7c3aed; }
+.roadmap .step:nth-child(5) { border-top-color: #0b5fc6; }
+
+.roadmap .n {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 7.3pt;
+  color: #8a97a9;
+}
+
+.roadmap .t {
+  font-size: 9pt;
+  font-weight: 700;
+  color: #14243a;
+  margin: 1.2mm 0 1mm;
+  line-height: 1.25;
+}
+
+.roadmap .d {
+  font-size: 7.4pt;
+  line-height: 1.4;
+  color: #5d6c82;
+}
+
+.specs {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 2.2mm 0;
+  margin: 3.2mm 0 4.6mm;
+}
+
+.spec {
+  display: table-cell;
+  vertical-align: top;
+  background: #f5f8fd;
+  padding: 2.7mm 3mm 2.8mm;
+}
+
+.spec .k {
+  font-size: 6.6pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7a889c;
+}
+
+.spec .v {
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: #0d1a2b;
+  line-height: 1.3;
+  margin-top: 0.8mm;
+}
+
+.spec .s {
+  font-size: 7.2pt;
+  color: #67768c;
+  margin-top: 0.6mm;
+}
+
+.disk {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin: 2.5mm 0 1.4mm;
+  border: 0.5pt solid #d9e2ee;
+}
+
+.disk .seg {
+  display: table-cell;
+  padding: 2.4mm 1.8mm;
+  text-align: center;
+  font-size: 7.3pt;
+  line-height: 1.35;
+  border-right: 0.5pt solid #ffffff;
+  vertical-align: middle;
+}
+
+.disk .seg:last-child { border-right: none; }
+
+.seg.efi { background: #e7edf8; color: #334a69; }
+.seg.macos { background: #eef1f5; color: #4d5a6b; }
+.seg.boot { background: #d9f3e9; color: #08654c; }
+.seg.root { background: #dbeafe; color: #124a91; }
+.seg.free { background: #fff3dc; color: #8a5500; }
+.seg.new { background: #e8e1ff; color: #5531a8; }
+
+.disk .seg strong {
+  display: block;
+  font-size: 7.6pt;
+  margin-bottom: 0.6mm;
+}
+
+.disk-caption {
+  font-size: 7.2pt;
+  color: #6f7d92;
+  margin: 0 0 4.2mm;
+}
+
+.stack {
+  margin: 3mm 0 4mm;
+}
+
+.stack .row {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-bottom: 0.45pt solid #e7ecf3;
+  padding: 1.6mm 0;
+}
+
+.stack .row:last-child { border-bottom: none; }
+
+.stack .k {
+  display: table-cell;
+  width: 31%;
+  font-size: 7.3pt;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #7a889c;
+  vertical-align: top;
+  padding-top: 0.2mm;
+}
+
+.stack .v {
+  display: table-cell;
+  font-size: 8.7pt;
+  color: #26364c;
+  vertical-align: top;
+}
+
+/* --------------------------------------------------------------------------
+   Misc
+   -------------------------------------------------------------------------- */
+
+.quote {
+  margin: 4mm 0;
+  padding: 1mm 0 1mm 5mm;
+  border-left: 2pt solid #b9c9dd;
+  font-size: 10.2pt;
+  line-height: 1.55;
+  color: #44546a;
+}
+
+.quote .who {
+  display: block;
+  font-size: 7.2pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a97a9;
+  margin-top: 1.6mm;
+}
+
+.footnote {
+  font-size: 7.6pt;
+  line-height: 1.45;
+  color: #6f7d92;
+}
+
+.small-table td,
+.small-table th {
+  font-size: 7.8pt;
+}
+
+.center { text-align: center; }
+.mono { font-family: "DejaVu Sans Mono", monospace; }
+.nowrap { white-space: nowrap; }
+
+/* --------------------------------------------------------------------------
+   Appendices
+   -------------------------------------------------------------------------- */
+
+.appendix {
+  page: appendix;
+  break-before: page;
+}
+
+.appendix h1 {
+  font-family: "Inter Display", "Inter", "Noto Sans", sans-serif;
+  font-size: 23pt;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #0d1a2b;
+  margin: 0 0 2.5mm;
+  string-set: chapter content();
+}
+
+.appendix .lede {
+  font-size: 10.2pt;
+  color: #4a5a70;
+  margin-bottom: 5mm;
+}
+
+/* --------------------------------------------------------------------------
+   End
+   -------------------------------------------------------------------------- */

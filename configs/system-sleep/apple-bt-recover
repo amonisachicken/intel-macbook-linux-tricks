@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Resume 也是温重启类的供电切换；恢复后重新跑一次自动恢复。
+# 不阻塞 system-sleep，交给 oneshot 服务处理。
+if [ "${1:-}" = "post" ]; then
+  systemctl --no-block reset-failed apple-bt-recover.service 2>/dev/null || true
+  systemctl --no-block restart apple-bt-recover.service 2>/dev/null || true
+fi

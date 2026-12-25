@@ -1,0 +1,66 @@
+
+== 系统 ==
+  机型:   MacBook Pro (Retina, 13-inch, Early 2015)（macbookpro12-1）
+  内核:   7.3.9-1-cachyos
+  发行版: CachyOS
+  启动项: quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+  PASS  模型目录存在
+
+== Limine 直启项 ==
+  PASS  顶层 direct 条目存在，default_entry=1，path/module_path/cmdline 与 //linux-cachyos 一致且哈希有效
+
+== 时间同步 ==
+  PASS  systemd-timesyncd 运行中
+  PASS  NTP 国内服务器: ntp.aliyun.com ntp.ntsc.ac.cn time.apple.com
+  PASS  系统时间已同步
+
+== 临时目录 ==
+  PASS  /tmp 在磁盘（btrfs）: /dev/sda5[/@tmp] 42.7G 22.7G
+
+== DNS ==
+  PASS  systemd-resolved 运行中
+  PASS  resolved 固定 DNS 配置存在（180.76.76.76 / 8.8.8.8）
+  PASS  NetworkManager 已设为 dns=none（不覆盖固定 DNS）
+  PASS  systemd-resolved 已加载固定 DNS
+  PASS  无链路级 DNS，查询只走全局固定 DNS
+
+== Wi-Fi ==
+  设备: 03:00.0 Network controller [0280]: Broadcom Inc. and subsidiaries BCM43602 802.11ac Wireless LAN SoC [14e4:43ba] (rev 01)
+  PASS  驱动: brcmfmac
+  PASS  无线接口: wlan0
+
+== 蓝牙 ==
+  PASS  bluetooth.service 运行中
+  PASS  hci0 存在
+  PASS  BlueZ 控制器: Controller <MAC> owner-macbook-pro [default]
+  PASS  Apple USB 蓝牙温重启恢复服务已安装
+
+== 音频 ==
+  PASS  ALSA 声卡: PCH
+  PASS  CS4208 codec 已枚举
+  PASS  该机型音频由内核原生支持
+  试听: speaker-test -c2 -twav -l1
+
+== 键盘/触控板 ==
+  PASS  Apple USB 键盘/触控板已识别（bcm5974）
+
+== 风扇/温度 ==
+  Core 0:        +59.0 C  (high = +105.0 C, crit = +105.0 C)
+  PASS  风扇可见
+
+== 电源/睡眠 ==
+  mem_sleep: s2idle [deep]
+  PASS  当前使用 S3 (deep)
+  PASS  LID0 唤醒已关闭（lid0-wakeoff.service）
+  state:               charging
+  percentage:          68.5754%
+  capacity:            44.1988%
+
+== 摄像头 ==
+  PASS  检测到视频设备: /dev/video0 
+  PASS  相机应用 ISA 与 CPU 兼容
+
+== 固件加载错误 ==
+  PASS  未见固件加载失败
+
+总体: 没有致命项

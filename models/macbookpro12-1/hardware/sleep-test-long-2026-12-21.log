@@ -1,0 +1,117 @@
+# MacBookPro12,1 第二台 — 合盖 deep S3 过夜睡眠测试（2026-12-21 → 2026-12-22）
+#
+# 机器：CachyOS 7.3.9-1-cachyos；mem_sleep=s2idle [deep]；cmdline 含 mem_sleep_default=deep。
+# 条件：AC 全程未接（用户确认；边界采样 ADP1_online=0）；仅 WiFi Home_5G（5 GHz）；LID0 disabled；
+#   无 RTC wakealarm；无 WakeSystem=yes timer；WoWLAN disabled。
+# 方法：用户合盖触发 suspend；临时 systemd-sleep hook 在 suspend 边界记录 pre/post；
+#   唤醒后人工复查网络、DNS、服务与设备，并读取 UPower 数据。钩子已在取回日志后删除。
+# 结果：PM: suspend entry (deep) 2026-12-21 22:44:26 -> PM: suspend exit 2026-12-22 11:50:14；
+#   单次 suspend，共 13h05m48s；suspend_stats success=2（含前一次 25m38s 测试）、fail=0；
+#   未重启（同一 boot，2026-12-21 22:00 启动）。
+# 恢复：Home_5G 5 GHz 重新关联（5745 MHz，信号约 -49 dBm，rx 400 Mbit/s）；
+#   DNS 仍为 Global 180.76.76.76 / 8.8.8.8、无 per-link DNS；NTP 已同步；
+#   LightDM active；/dev/video0、bcm5974、btusb/hci0、CS4208 + Broadwell HDMI codec 均在；
+#   systemctl --failed 为空；图形会话仍在。唤醒后有 Pantheon/GTK 的 UI 警告，未见内核
+#   suspend 失败或 failed unit。
+# 电量：边界读数出现明显异常。ACPI capacity 28% -> 36%，但 charge_now 1822000 -> 2355000 uAh
+#   （+533 mAh，按 charge_full=2863000 计约 63.6% -> 82.3%）；UPower 唤醒时显示约 82-83%。
+#   voltage_now 11699000 -> 11507000 uV。charge_full 2863000、设计 6559000、298 循环、
+#   状态 Discharging；AC 全程未接（用户确认），边界及唤醒后均 offline。UPower 历史在
+#   唤醒后 100 秒内也有 82.2% -> 79.0% -> 83.1% 的跳动。
+#   Service Battery（capacity 约 43.6%）；用户确认夜间未插过电源，因此 charge_now 上升
+#   不是充电，而是 bq20z451/UPower 电量计异常；本次不能用于睡眠功耗。
+# 唤醒：LID0 保持 disabled，开盖本身不会唤醒；本次为人工唤醒（电源键等其它唤醒源）。
+# 只保留睡眠相关字段；未保存 IP / 会话 ID / 序列号 / MAC。
+
+===== pre suspend 2026-12-21 22:44:26 CST epoch=1797864266 =====
+action=pre
+uptime=2610.45
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=28
+  charge_now=1822000
+  charge_full=2863000
+  charge_full_design=6559000
+  voltage_now=11699000
+  cycle_count=298
+ADP1_online=0
+wakealarm=
+lid=state:      closed
+lid_wakeup=LID0	  S4	*disabled  platform:PNP0C0D:00
+lightdm=active
+failed_units=0
+wifi=wlan0:wifi:unmanaged:
+wifi_link=
+bt=present
+bcm5974=1
+video=/dev/video0 
+audio_codecs=Codec: Cirrus Logic CS4208;Codec: Intel Broadwell HDMI;
+suspend_stats_success=1
+suspend_stats_fail=0
+sessions=2
+inhibitors=;1 inhibitors listed.;
+
+===== post suspend 2026-12-22 11:50:14 CST epoch=1797911414 =====
+action=post
+uptime=49758.62
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=36
+  charge_now=2355000
+  charge_full=2863000
+  charge_full_design=6559000
+  voltage_now=11507000
+  cycle_count=298
+ADP1_online=0
+wakealarm=
+lid=state:      open
+lid_wakeup=LID0	  S4	*disabled  platform:PNP0C0D:00
+lightdm=active
+failed_units=0
+wifi=
+wifi_link=
+bt=present
+bcm5974=1
+video=/dev/video0 
+audio_codecs=Codec: Cirrus Logic CS4208;Codec: Intel Broadwell HDMI;
+suspend_stats_success=2
+suspend_stats_fail=0
+sessions=2
+
+===== 唤醒后人工复查 2026-12-22 11:51:52 / 11:52:09 =====
+wifi=wlan0:wifi:connected:Home_5G
+wifi_link=SSID: Home_5G  freq: 5745.0  signal: -49 dBm  rx bitrate: 400.0 MBit/s  tx bitrate: 300.0 MBit/s
+dns=Global 180.76.76.76 8.8.8.8; Link (wlan0) empty（无 per-link DNS）
+ntp=System clock synchronized: yes; NTP service: active
+lightdm=active
+failed_units=0
+hci0=present
+video=/dev/video0
+bcm5974=1
+modules=brcmfmac / brcmfmac_wcc / btusb / bcm5974
+audio_codecs=Codec: Cirrus Logic CS4208; Codec: Intel Broadwell HDMI
+sessions=图形会话与登录用户均在
+battery_11:52:09=BAT0 status=Discharging capacity=37
+  charge_now=2376000 charge_full=2863000 charge_full_design=6559000
+  voltage_now=11394000 cycle_count=298 current_now=777000
+AC=offline（ADP1_online=0）
+UPower_11:51:58=percentage 83.0947%; energy 27.1682 Wh; energy-full 32.6955 Wh;
+  energy-full-design 74.9038 Wh; capacity 43.6499%; charge-cycles 298;
+  state discharging; time to empty 3.0 hours
+UPower history (charge, ~100s)=82.187% -> 82.291% -> 79.008% -> 79.846% -> 83.095%
+
+===== 内核 suspend 日志 =====
+Dec 21 22:44:26 owner-macbook-pro kernel: PM: suspend entry (deep)
+Dec 22 11:50:14 owner-macbook-pro kernel: Restarting tasks: Starting
+Dec 22 11:50:14 owner-macbook-pro kernel: Restarting tasks: Done
+Dec 22 11:50:14 owner-macbook-pro kernel: PM: suspend exit
+
+/sys/power/suspend_stats：success=2，fail=0，last_failed_errno=0，last_failed_dev 为空。
+
+===== 唤醒后警告 =====
+- 有 gala / dock / zeitgeist 的 UI 警告（Pantheon 恢复时）；无内核 suspend 失败、无 failed unit。
+- UFW 有组播（IGMP）BLOCK 日志，属本地网络常规日志。

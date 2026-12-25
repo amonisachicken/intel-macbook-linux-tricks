@@ -1,0 +1,154 @@
+<!-- ======================================================================
+     CHAPTER 10
+     ====================================================================== -->
+
+<section class="chapter" id="ch10">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part IV · Desktop and daily use</div>
+    <div class="chapter-number">10</div>
+    <h1>Daily driving and recovery</h1>
+    <p class="lede">
+      A rolling-release laptop stays pleasant only if updates, snapshots, and
+      backups are boring. This chapter is the maintenance routine: what to run,
+      what to check after a kernel update, and how to get back to a working
+      system when something breaks.
+    </p>
+  </div>
+
+  <h2>10.1 Updates without surprises</h2>
+  <p>
+    Update the official repositories and the AUR together, then reboot if the
+    kernel, Mesa, or a driver changed. On this machine the audio DKMS module is
+    the usual casualty of a kernel jump, so check it after every update.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -Syu
+paru -Syu
+
+# After a kernel or driver update
+dkms status
+uname -r
+
+# Reboot if the kernel changed; then verify audio
+aplay -l</pre>
+  </div>
+  <p class="footnote">
+    Read the CachyOS/Arch news before a large update if you have time. The
+    CachyOS Hello app surfaces the important items. When pacman asks about
+    replacing a config file you edited, compare the two versions instead of
+    blindly accepting either.
+  </p>
+
+  <h2>10.2 Snapshots and rollback</h2>
+  <p>
+    The default btrfs layout plus <code>limine-snapper-sync</code> puts snapshots
+    in the Limine boot menu. That is the fastest recovery path: reboot, choose
+    the snapshot from before the bad update, and boot it read-only or restore it.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre># List snapshots
+sudo snapper -c root list
+
+# Take one before a risky change
+sudo snapper -c root create -d "pre-update $(date +%F)"
+
+# If the system still boots, compare/undo a change
+sudo snapper -c root undochange &lt;before&gt;..&lt;after&gt;</pre>
+  </div>
+  <ul class="tight">
+    <li>Take a snapshot before a kernel update, a GPU/Mesa change, or a desktop upgrade.</li>
+    <li>Snapshots live on the same disk. They protect against bad updates, not against SSD failure or theft.</li>
+    <li>If the boot menu is broken, use the live USB and <code>cachy-chroot</code> (see §10.6).</li>
+  </ul>
+
+  <h2>10.3 SSD, TRIM, and btrfs</h2>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre># Weekly TRIM
+sudo systemctl enable --now fstrim.timer
+systemctl status fstrim.timer --no-pager
+
+# SSD health and btrfs usage
+sudo smartctl -a /dev/nvme0n1 | grep -E "Percentage Used|Data Units"
+sudo btrfs filesystem usage /</pre>
+  </div>
+  <p>
+    Do not run a continuous <code>discard</code> mount option on this old SSD;
+    the weekly timer is enough. If btrfs reports unallocated space running low,
+    a balance may be needed, but do not run one blindly on a nearly full disk.
+  </p>
+
+  <h2>10.4 Battery, heat, and the physical machine</h2>
+  <ul class="tight">
+    <li>Check battery health monthly: <code>upower -i "$(upower -e | grep -i bat | head -1)"</code>.</li>
+    <li>If the battery is swollen, stop using the machine and have it serviced. A swollen battery is a safety issue, not a software problem.</li>
+    <li>Clean the fan and vents every year or two. The 2017 13-inch has one fan and a shared heat pipe; dust matters.</li>
+    <li>Replacing the thermal paste after nine years usually drops peak temperatures by several degrees. It is the best “performance” upgrade left.</li>
+    <li>Keep the charger connected for long compiles and video calls; an old battery can sag under load.</li>
+  </ul>
+
+  <h2>10.5 Security basics</h2>
+  <div class="code">
+    <div class="code-label">shell · optional firewall</div>
+    <pre>sudo pacman -S --needed ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw enable
+sudo ufw status verbose</pre>
+  </div>
+  <ul class="tight">
+    <li><strong>Full-disk encryption</strong> is optional but sensible for a laptop that travels. If you chose LUKS at install, keep <code>/boot</code> unencrypted for Limine. If you did not, a reinstall is the clean way to add it.</li>
+    <li><strong>AUR:</strong> <code>paru</code> shows the PKGBUILD diff before building. Read it, especially for packages that install services.</li>
+    <li><strong>Browser:</strong> keep Firefox/Chromium updated; use an extension blocker if you like. The browser is the largest attack surface on a daily-driver laptop.</li>
+    <li><strong>Phishing:</strong> no Linux distribution asks for your Apple ID. Keep macOS credentials out of the Linux browser.</li>
+  </ul>
+
+  <h2>10.6 Recovery: three paths</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:26%">Situation</th><th>Path</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Bad update, system still boots</td><td>Boot the pre-update Limine snapshot; or <code>snapper undochange</code> from a TTY.</td></tr>
+      <tr><td>Bootloader broken, data intact</td><td>Boot the CachyOS USB, run <code>sudo cachy-chroot</code>, repair Limine or reinstall the kernel from the chroot.</td></tr>
+      <tr><td>macOS still present</td><td>Hold <kbd>Option</kbd> at boot and choose macOS. macOS Recovery: <kbd>Cmd</kbd>+<kbd>R</kbd>; Internet Recovery: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>R</kbd>.</td></tr>
+      <tr><td>Disk or filesystem damaged</td><td>Boot the live USB, mount the btrfs root read-only, copy important files to an external drive before attempting repairs.</td></tr>
+    </tbody>
+  </table>
+  <div class="code">
+    <div class="code-label">live USB · chroot into the install</div>
+    <pre># Boot the CachyOS USB, open a terminal, then:
+sudo pacman -Sy cachy-chroot   # only if the helper is missing
+sudo cachy-chroot
+# Follow the prompts: select the btrfs root, mount /boot, enter the chroot.
+
+# Inside the chroot, typical repairs:
+pacman -Syu
+limine-mkinitcpio
+grub-mkconfig -o /boot/grub/grub.cfg   # only if you use GRUB
+exit</pre>
+  </div>
+
+  <h2>10.7 Living with 8 GB</h2>
+  <ul class="tight">
+    <li><strong>zram is your swap.</strong> Confirm it exists with <code>zramctl</code>. CachyOS configures it by default; if it is missing, install <code>zram-generator</code> and reboot.</li>
+    <li><strong>Browser tabs are the real memory budget.</strong> A handful of heavy web apps can use more RAM than the desktop. Use one browser profile at a time for video calls.</li>
+    <li><strong>Do not hibernate.</strong> It needs a large swap file, writes the whole RAM to the SSD, and adds a resume failure mode. s2idle is enough.</li>
+    <li><strong>Watch memory pressure</strong> with <code>btop</code> or <code>free -h</code> before blaming the CPU for slowness.</li>
+    <li><strong>Close OBS</strong> when you are not recording; it is the heaviest optional app in this guide.</li>
+  </ul>
+
+  <h2>10.8 A monthly ten-minute routine</h2>
+  <ul class="check">
+    <li><code>sudo pacman -Syu &amp;&amp; paru -Syu</code>; reboot if the kernel changed.</li>
+    <li><code>dkms status</code> shows the audio module installed for the running kernel.</li>
+    <li><code>aplay -l</code> still shows CS8409; play a short test sound.</li>
+    <li><code>sensors</code> shows sane idle temperatures; the fan is not stuck on.</li>
+    <li><code>systemctl status fstrim.timer</code> is active; the SSD has free space.</li>
+    <li>A current snapshot exists and you know how to boot it.</li>
+    <li>The external backup has run this month; restore one file to prove it.</li>
+    <li>Battery health and cycle count have not changed dramatically.</li>
+  </ul>
+</section>

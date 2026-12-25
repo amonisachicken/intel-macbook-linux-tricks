@@ -1,0 +1,19 @@
+--- a/lib/appmenu-wnck.vala
++++ b/lib/appmenu-wnck.vala
+@@ -179,6 +179,16 @@
+         }
+         private void lookup_menu(Wnck.Window? window)
+         {
++            /* Desktop window: always use the appmenu desktop menu (Files/Pictures/...).
++             * xfdesktop exposes a GTK unique bus name but no usable menubar; without this
++             * check the MENUMODEL branch would show a bare "Xfdesktop" item. */
++            if (window != null && window.get_window_type() == Wnck.WindowType.DESKTOP)
++            {
++                this.active_window = window;
++                this.type = ModelType.DESKTOP;
++                return;
++            }
++
+             ulong xid = 0;
+             Wnck.Window? win = window;
+             while (win != null && type == ModelType.NONE)

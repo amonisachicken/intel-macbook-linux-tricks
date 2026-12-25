@@ -1,0 +1,33 @@
+component	status	path	linux_target	source	sha256	note
+EFI	ref	efi/EFI	-	/tmp/mac-fw-efi.qNTG9a/EFI	-	EFI 分区全部内容（含 APPLE/EXTENSIONS/Firmware.scap）（19M）
+firmware-capsule:MBP51_007E_06B_LOCKED.scap	ref	efi/EFI/APPLE/FIRMWARE/MBP51_007E_06B_LOCKED.scap	-	EFI 机型专用固件更新胶囊	b244ba909b82040702b03129a3c57ea172fa4b5ff9fc1cddbf6672026db71c80	已随 EFI 备份；Linux 不刷写
+firmware-updates	ref	firmware-updates	-	/System/Library/CoreServices/Firmware Updates	-	macOS 系统固件更新包（机型专用 .scap，可能与 EFI capsule 相同；本机 10.5 的 MBP51 更新包）（4.1M）
+Firmware-standalone-i386.scap	ref	efi/Firmware-standalone-i386.scap	-	/usr/standalone/i386/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	root 卷上的 EFI/SMC 固件更新胶囊（与 ESP 上的可能相同）
+standalone-firmware	missing	standalone-firmware	-	/usr/standalone/firmware	-	源目录不存在
+usr-share-firmware	missing	usr-share-firmware	-	/usr/share/firmware	-	源目录不存在
+standalone-i386	ref	standalone-i386	-	/usr/standalone/i386	-	整个 /usr/standalone/i386（boot.efi、EfiLoginUI、Firmware.scap 等）（15M）
+IO80211Family.kext	ref	kexts/IO80211Family.kext	brcmsmac / brcmfmac / b43	/System/Library/Extensions/IO80211Family.kext	-	Wi-Fi 固件容器：含 AirPortAtheros AppleAirPortBrcm4311 （4.9M）
+IOBluetoothFamily.kext	ref	kexts/IOBluetoothFamily.kext	btusb	/System/Library/Extensions/IOBluetoothFamily.kext	-	蓝牙栈与 Broadcom USB transport（4.3M）
+AppleHDA.kext	ref	kexts/AppleHDA.kext	snd-hda-codec-*	/System/Library/Extensions/AppleHDA.kext	-	HDA 音频 layout/Platforms 资源（4.3M）
+AppleCameraInterface.kext	missing	kexts/AppleCameraInterface.kext	uvcvideo（USB UVC 机型不用）	/System/Library/Extensions/AppleCameraInterface.kext	-	源目录不存在
+AppleUSBVideoSupport.kext	missing	kexts/AppleUSBVideoSupport.kext	uvcvideo（参考）	/System/Library/Extensions/AppleUSBVideoSupport.kext	-	源目录不存在
+AppleUSBMultitouch.kext	ref	kexts/AppleUSBMultitouch.kext	bcm5974	/System/Library/Extensions/AppleUSBMultitouch.kext	-	触控板驱动（bcm5974 参考）（1.4M）
+AppleUSBTopCase.kext	ref	kexts/AppleUSBTopCase.kext	hid-apple	/System/Library/Extensions/AppleUSBTopCase.kext	-	键盘/触控板 TopCase 驱动（参考）（1.0M）
+AppleSMC.kext	ref	kexts/AppleSMC.kext	applesmc	/System/Library/Extensions/AppleSMC.kext	-	SMC 驱动；SMC 固件本身在 EFI capsule/SMC 芯片，不是独立文件（132K）
+AppleBluetoothMultitouch.kext	ref	kexts/AppleBluetoothMultitouch.kext	-	/System/Library/Extensions/AppleBluetoothMultitouch.kext	-	蓝牙触控板（参考）（252K）
+NVDAStartup.kext	missing	kexts/NVDAStartup.kext	nouveau（参考）	/System/Library/Extensions/NVDAStartup.kext	-	源目录不存在
+NVDANV50Hal.kext	ref	kexts/NVDANV50Hal.kext	nouveau（参考）	/System/Library/Extensions/NVDANV50Hal.kext	-	NV50 代硬件抽象层（GeForce 320M）（2.6M）
+NVDAResman.kext	ref	kexts/NVDAResman.kext	nouveau（参考）	/System/Library/Extensions/NVDAResman.kext	-	NVIDIA 资源管理器（2.7M）
+GeForce.kext	ref	kexts/GeForce.kext	nouveau（参考）	/System/Library/Extensions/GeForce.kext	-	NVIDIA GeForce 驱动（908K）
+IOPlatformPluginFamily.kext	ref	kexts/IOPlatformPluginFamily.kext	-	/System/Library/Extensions/IOPlatformPluginFamily.kext	-	平台电源管理插件（参考）（2.1M）
+kexts-all	ref	kexts-all	全部驱动/固件容器	/System/Library/Extensions	-	整个 /System/Library/Extensions：含与本机硬件无关、Linux 上不可用的驱动与内嵌固件容器（246M）
+kexts-local	missing	kexts-local	-	/Library/Extensions	-	源目录不存在
+found:BroadcomUSBBluetoothFirmwareDownload	ref	found/System/Library/Extensions/IOBluetoothFamily.kext/Contents/PlugIns/BroadcomUSBBluetoothFirmwareDownload.kext/Contents/MacOS/BroadcomUSBBluetoothFirmwareDownload	-	/System/Library/Extensions/IOBluetoothFamily.kext/Contents/PlugIns/BroadcomUSBBluetoothFirmwareDownload.kext/Contents/MacOS/BroadcomUSBBluetoothFirmwareDownload	f077a2eb62dc9c0abb3bb9b1ff647b96b2e46406ed45ad4e8eaee2113e3b04b6	兜底搜索结果
+found:Firmware.scap	ref	found/usr/standalone/i386/Firmware.scap	-	/usr/standalone/i386/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	兜底搜索结果
+info	info	info	-	system_profiler/ioreg/kextstat	-	硬件与驱动信息快照
+smc-firmware	ref	efi/EFI/APPLE/EXTENSIONS/Firmware.scap	-	EFI capsule	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	SMC 等固件载荷封装在 EFI capsule 内，没有独立 SMC 固件文件
+gpu-vbios	none		-	NVIDIA GeForce 9600M GT	-	GPU VBIOS 在 GPU ROM/EFI 中，用户态无独立文件
+ssd-firmware	none		-		-	SSD 控制器固件不可从 macOS 用户态提取
+battery-firmware	none		-	bq20z951	-	电量计固件不可从 macOS 用户态提取
+camera-firmware	none		uvcvideo		-	UVC 摄像头固件在设备内，磁盘上无独立文件
+bluetooth-firmware	none		btusb	Broadcom USB BT	-	macOS 转储中无 IOBluetoothUSBDFU.kext/.dfu；旧 BCM 芯片由芯片 ROM/复位工作，Linux 是否需要 .hcd 以实机为准

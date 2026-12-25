@@ -1,0 +1,15 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = linux-cachyos
+Target = linux-cachyos-lts
+Target = linux-cachyos-headers
+Target = linux-cachyos-lts-headers
+Target = dkms
+
+[Action]
+Description = Rebuild MacBook12 BCM4350 hci_uart bluetooth driver for installed kernels
+Depends = dkms
+When = PostTransaction
+Exec = /usr/local/bin/macbook12-bluetooth-rebuild pacman-hook

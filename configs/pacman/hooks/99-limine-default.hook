@@ -1,0 +1,14 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = linux-cachyos
+Target = linux-cachyos-lts
+Target = limine
+Target = limine-mkinitcpio-hook
+Target = limine-snapper-sync
+
+[Action]
+Description = Re-apply direct Linux-CachyOS Limine default entry
+When = PostTransaction
+Exec = /usr/local/bin/fix-limine-default

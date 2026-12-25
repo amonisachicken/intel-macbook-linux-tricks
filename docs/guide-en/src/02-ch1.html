@@ -1,0 +1,173 @@
+<!-- ======================================================================
+     CHAPTER 1
+     ====================================================================== -->
+
+<section class="chapter" id="ch1">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part I · Prepare</div>
+    <div class="chapter-number">01</div>
+    <h1>Know the machine</h1>
+    <p class="lede">
+      The 2017 13-inch MacBook Pro without Touch Bar is the last MacBook Pro
+      that is genuinely easy to run on Linux. No T2, no Touch Bar, a standard
+      NVMe SSD, and an Intel Wi-Fi chip that the mainline kernel already knows.
+      That is why it is worth reviving instead of retiring.
+    </p>
+  </div>
+
+  <h2>1.1 The exact machine</h2>
+  <div class="specs">
+    <div class="spec">
+      <div class="k">Model</div>
+      <div class="v">MacBookPro14,1</div>
+      <div class="s">13-inch, 2017, two Thunderbolt 3 ports, no Touch Bar</div>
+    </div>
+    <div class="spec">
+      <div class="k">CPU</div>
+      <div class="v">Core i5-7360U</div>
+      <div class="s">2 cores / 4 threads, 2.3 GHz, Kaby Lake; some units ship with the i7-7660U</div>
+    </div>
+    <div class="spec">
+      <div class="k">Display</div>
+      <div class="v">2560 × 1600</div>
+      <div class="s">13.3-inch, 227 PPI, eDP; 16:10</div>
+    </div>
+    <div class="spec">
+      <div class="k">Security</div>
+      <div class="v">No T2</div>
+      <div class="s">Standard UEFI boot; no Secure Enclave, no Activation Lock</div>
+    </div>
+  </div>
+
+  <table class="spec-table compact">
+    <tbody>
+      <tr><td>GPU</td><td>Intel Iris Plus Graphics 640 (Kaby Lake GT3e); <code>i915</code> + Mesa, VA-API via <code>intel-media-driver</code></td></tr>
+      <tr><td>Memory</td><td>8 GB LPDDR3-2133, soldered; not upgradeable. Plan around zram and a sane browser habit.</td></tr>
+      <tr><td>Storage</td><td>256 GB NVMe (the reference unit uses a KIOXIA BG4 via an adapter). Standard NVMe; no Apple ANS controller quirks.</td></tr>
+      <tr><td>Wi-Fi</td><td>Broadcom BCM4350, PCI <code>14e4:43a3</code>; mainline <code>brcmfmac</code>, firmware <code>brcmfmac4350c2-pcie.bin</code> in <code>linux-firmware</code></td></tr>
+      <tr><td>Bluetooth</td><td>BCM4350C0 over UART; <code>8250_dw</code> + <code>hci_uart</code>; uses the chip's internal ROM</td></tr>
+      <tr><td>Audio</td><td>Cirrus CS8409 + CS42L83 + four SSM3515 amplifiers; needs the <code>snd-hda-macbookpro</code> DKMS driver</td></tr>
+      <tr><td>Camera</td><td>Broadcom BCM1570, PCI <code>14e4:1570</code>; out of scope here (see §7.9)</td></tr>
+      <tr><td>Keyboard / trackpad</td><td>Apple SPI; <code>applespi</code> + <code>libinput</code>; Force Touch pressure and haptics are not supported</td></tr>
+      <tr><td>Ports</td><td>Two Thunderbolt 3 (USB-C) ports, both with USB 3.1 and DisplayPort alt mode; 3.5 mm headphone jack</td></tr>
+      <tr><td>Wireless extras</td><td>802.11ac, Bluetooth 4.2, no ambient-light sensor support, keyboard backlight via <code>applesmc</code></td></tr>
+      <tr><td>Battery</td><td>Built-in, not user-replaceable; <code>applesmc</code> and <code>upower</code> can read it, but Linux cannot set a charge threshold</td></tr>
+    </tbody>
+  </table>
+
+  <p class="footnote">
+    Model identification: <code>system_profiler SPHardwareDataType | grep "Model Identifier"</code>
+    on macOS, or <code>cat /sys/class/dmi/id/product_name</code> on Linux.
+    If the result is <code>MacBookPro14,2</code> or <code>MacBookPro14,3</code>,
+    you have a Touch Bar model and some details here (especially the camera and
+    T1/iBridge behaviour) do not apply. If it starts with <code>MacBookPro15,</code>
+    or newer, you have a T2 machine: stop and use
+    <a href="https://wiki.t2linux.org/">t2linux</a> instead.
+  </p>
+
+  <h2>1.2 Why this model is a good Linux machine</h2>
+  <ul>
+    <li><strong>No T2.</strong> The SSD, camera, audio, and boot path are ordinary PCI/UEFI devices. There is no need for the <code>apple-bce</code> stack, a custom kernel, or a Windows driver dance.</li>
+    <li><strong>Standard NVMe.</strong> Even the original Apple SSD is a standard NVMe device; a replacement drive works with the in-tree <code>nvme</code> driver. TRIM and SMART work.</li>
+    <li><strong>Mainline Wi-Fi.</strong> The BCM4350 is supported by <code>brcmfmac</code> with firmware that ships in <code>linux-firmware</code>. No proprietary <code>broadcom-wl</code> module.</li>
+    <li><strong>Mainline keyboard and trackpad.</strong> <code>applespi</code> has been in the kernel since 5.3. Basic gestures, two-finger scrolling, and tap-to-click work.</li>
+    <li><strong>Intel graphics.</strong> <code>i915</code> and Mesa are mature on Kaby Lake; external 4K displays and VA-API decode work.</li>
+    <li><strong>macOS is finished.</strong> The last supported release is macOS 13 Ventura (13.7.8 at the time of writing). Security updates have ended, so the usual “just keep macOS” argument is weaker every month.</li>
+  </ul>
+
+  <h2>1.3 Compatibility at a glance</h2>
+  <table>
+    <thead>
+      <tr><th style="width:21%">Component</th><th style="width:14%">Status</th><th>What to expect</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>CPU, GPU, NVMe</td><td><span class="pill ok">Works</span></td><td>Out of the box. Use <code>intel_pstate</code>, Mesa, and <code>thermald</code>.</td></tr>
+      <tr><td>Wi-Fi</td><td><span class="pill ok">Works</span></td><td>2.4/5 GHz and 802.11ac. Disable NetworkManager power saving to stop latency spikes.</td></tr>
+      <tr><td>Bluetooth</td><td><span class="pill ok">Works</span></td><td>UART; needs <code>8250_dw</code> + <code>hci_uart</code>. Do <em>not</em> install the C5 <code>.hcd</code> firmware.</td></tr>
+      <tr><td>Audio</td><td><span class="pill warn">DKMS</span></td><td>Speakers, headphones, and microphone need <code>snd-hda-macbookpro</code>. Use the 6.18 LTS kernel for the least friction.</td></tr>
+      <tr><td>Camera</td><td><span class="pill no">Not covered</span></td><td>BCM1570 needs an Apple firmware blob. Use a USB UVC webcam.</td></tr>
+      <tr><td>Keyboard</td><td><span class="pill ok">Works</span></td><td><code>applespi</code>; media keys by default, F1–F12 with <code>fnmode=2</code>.</td></tr>
+      <tr><td>Trackpad</td><td><span class="pill ok">Basic</span></td><td>Pointer, scroll, tap, and gestures. No Force Touch pressure or haptic feedback.</td></tr>
+      <tr><td>Sleep / wake</td><td><span class="pill ok">s2idle</span></td><td>About five seconds to wake on the reference unit. Deep S3 is not recommended.</td></tr>
+      <tr><td>Brightness keys</td><td><span class="pill ok">Works</span></td><td><code>applespi</code> emits the key events; bind them to <code>brightnessctl</code> with keyd.</td></tr>
+      <tr><td>Fan / thermals</td><td><span class="pill ok">Works</span></td><td><code>applesmc</code> exposes temperatures and the fan; <code>mbpfan</code> gives a better curve.</td></tr>
+      <tr><td>Thunderbolt 3</td><td><span class="pill ok">Basic</span></td><td>Hotplug and docks work with <code>bolt</code>. Sleep with a dock attached can be flaky.</td></tr>
+      <tr><td>Ambient light</td><td><span class="pill no">No</span></td><td>No standard Linux driver; adjust brightness manually.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.4 The three details that decide the install</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:24%">Detail</th><th>Why it matters</th><th style="width:34%">What to do</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>The Apple ESP is only 209.7 MB</strong></td>
+        <td>Limine wants a FAT32 <code>/boot</code> of about 4 GiB. The existing Apple EFI system partition is far too small, and it belongs to macOS.</td>
+        <td>Single system: let the installer erase the disk and create its own layout. Dual boot: create a <em>second</em> 4 GiB FAT32 partition with the boot flag, mount it at <code>/boot</code>, and leave <code>disk0s1</code> untouched.</td>
+      </tr>
+      <tr>
+        <td><strong>Audio is a third-party driver</strong></td>
+        <td>The mainline CS8409 codec driver enumerates the card but never powers the Apple speaker amplifiers, so the machine looks fine and stays silent.</td>
+        <td>Install the <code>snd-hda-macbookpro</code> DKMS driver from the AUR on the 6.18 LTS kernel. Reboot before judging the sound.</td>
+      </tr>
+      <tr>
+        <td><strong>Bluetooth is a C0, not a C5</strong></td>
+        <td>BCM4350C0 uses its internal ROM. The AUR <code>bcm4350-firmware</code> package is for a different chip revision and can make the controller unresponsive.</td>
+        <td>Load <code>8250_dw</code> and <code>hci_uart</code>. Do not blacklist <code>8250_dw</code>; do not install a <code>BCM.hcd</code> for the C5.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>1.5 What you give up</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:27%">macOS feature</th><th>Linux reality</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>FaceTime HD camera</td><td>No supported open firmware path. A USB webcam is the practical answer.</td></tr>
+      <tr><td>Force Touch trackpad</td><td>Pressure levels and the haptic “click” are not available. It behaves like a good clickpad.</td></tr>
+      <tr><td>Ambient-light sensor</td><td>Not supported; automatic brightness is unavailable.</td></tr>
+      <tr><td>Battery charge limit</td><td>The SMC does not expose a Linux charge threshold. If you keep macOS, set a limit there; otherwise accept the default.</td></tr>
+      <tr><td>Fractional HiDPI scaling</td><td>Pantheon offers integer scaling (2× on this panel). KDE Plasma offers 150%; GNOME needs a text-scaling compromise.</td></tr>
+      <tr><td>Mac-only applications</td><td>No iMessage, Final Cut, Logic, or native Microsoft Office. Check your workflow before erasing macOS.</td></tr>
+      <tr><td>Touch Bar / Touch ID</td><td>This model has neither, which is one reason it is easy.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.6 Known-good versions</h2>
+  <p>
+    These are the versions this edition is written against, including the ones
+    used by the reference install. They are not minimums; they are a snapshot so
+    that a command that behaves differently later can be traced back to a
+    package change.
+  </p>
+  <table class="compact small-table">
+    <thead>
+      <tr><th style="width:36%">Piece</th><th style="width:30%">Version / source</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>CachyOS ISO</td><td><code>261123</code></td><td>SHA256 begins <code>bb9d4c40…</code>; verify against the official page.</td></tr>
+      <tr><td>Default kernel</td><td><code>linux-cachyos 7.3.7</code></td><td>Fine for everything except the audio DKMS build.</td></tr>
+      <tr><td>LTS kernel</td><td><code>linux-cachyos-lts 6.18.66</code></td><td>The recommended kernel for the CS8409 audio driver.</td></tr>
+      <tr><td>Audio driver</td><td><code>snd-hda-macbookpro-dkms-git</code> 0.1.r84</td><td>AUR; upstream <code>davidjo/snd_hda_macbookpro</code>.</td></tr>
+      <tr><td>Fan control</td><td><code>mbpfan</code> 2.5.0</td><td>AUR; upstream <code>linux-on-mac/mbpfan</code>.</td></tr>
+      <tr><td>Key remapper</td><td><code>keyd</code> 2.6.0</td><td>Arch extra; config in <code>/etc/keyd/</code>.</td></tr>
+      <tr><td>Desktop</td><td>Arch <code>pantheon</code> group</td><td>67 packages at the time of writing; LightDM greeter included.</td></tr>
+      <tr><td>Theme / launcher</td><td>EasySur 1.1.0, Podium 0.1.3</td><td>GitHub releases; no local binaries.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.7 Why CachyOS</h2>
+  <p>
+    CachyOS is an Arch-based distribution with CPU-optimised repositories, a
+    tuned kernel (BORE scheduler by default), and a clean Calamares installer.
+    For this machine the relevant advantages are practical:
+  </p>
+  <ul class="tight">
+    <li><strong>Arch packages and the AUR.</strong> The audio driver and <code>mbpfan</code> are one command away, and the Arch Wiki is the best Linux laptop documentation in existence.</li>
+    <li><strong>x86-64-v3 builds.</strong> Kaby Lake supports v3, so the optimized repositories are safe and give a small, free performance win.</li>
+    <li><strong>btrfs + Limine snapshots.</strong> The default install can boot a pre-update snapshot from the boot menu. That is the single best insurance policy for a rolling release on old hardware.</li>
+  </ul>
+</section>

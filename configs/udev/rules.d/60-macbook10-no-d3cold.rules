@@ -1,0 +1,7 @@
+# MacBook8,1 / 9,1 / 10,1：NVMe 及其 PCIe 根端口进入 D3cold 后，resume 时控制器失联。
+# MacBook8,1: 03:00.0 / 00:1c.4；MacBook9,1/10,1: 01:00.0 / 00:1c.0。
+# 禁止这些路径的 D3cold（保持 D3hot），否则 s2idle/deep 恢复后根文件系统会 I/O 报错。
+ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:00:1c.0", ATTR{d3cold_allowed}="0"
+ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:01:00.0", ATTR{d3cold_allowed}="0"
+ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:00:1c.4", ATTR{d3cold_allowed}="0"
+ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:03:00.0", ATTR{d3cold_allowed}="0"

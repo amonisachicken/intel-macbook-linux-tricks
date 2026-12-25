@@ -1,0 +1,129 @@
+<!-- ======================================================================
+     CHAPTER 4
+     ====================================================================== -->
+
+<section class="chapter" id="ch4">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part I · Prepare</div>
+    <div class="chapter-number">04</div>
+    <h1>Make the USB installer</h1>
+    <p class="lede">
+      Writing the ISO is a raw copy, not a file copy. The USB stick will be
+      completely erased, and the Mac will see it as a bootable EFI device.
+      One good write is worth three “maybe it’s the adapter” attempts.
+    </p>
+  </div>
+
+  <div class="callout danger">
+    <div class="label">Identify the right disk</div>
+    <p>
+      <code>dd</code> writes to a device, not a partition. If you name the wrong
+      disk you will destroy your macOS install or an external backup. Run
+      <code>diskutil list</code> (macOS) or <code>lsblk</code> (Linux) and match
+      the size and model of the USB stick before typing the command.
+    </p>
+  </div>
+
+  <h2>4.1 What you need</h2>
+  <ul class="tight">
+    <li>An 8 GB or larger USB stick. Everything on it will be erased.</li>
+    <li>A USB-C stick, or a USB-C to USB-A adapter you trust. Some cheap adapters enumerate but refuse to boot; keep a second one if you have it.</li>
+    <li>The verified ISO from chapter 3.</li>
+    <li>A machine to write it: the Mac itself (before erasing), another Mac, a Linux PC, or Windows.</li>
+  </ul>
+
+  <h2>4.2 From macOS (recommended)</h2>
+  <p>
+    macOS ships <code>dd</code>, so no extra software is required. The
+    <code>rdisk</code> device is the raw disk and is much faster than the
+    buffered <code>disk</code> device.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre># 1. Find the USB stick and confirm its size/model
+diskutil list
+
+# 2. Suppose it is /dev/disk2. Unmount it (do not eject yet).
+diskutil unmountDisk /dev/disk2
+
+# 3. Write the ISO to the raw device. This takes several minutes.
+sudo dd if=~/Downloads/cachyos-desktop-linux-261123.iso \
+  of=/dev/rdisk2 bs=1m
+
+# 4. macOS dd has no status=progress; press Ctrl+T for a progress line.
+# 5. When it finishes, flush and eject.
+sync
+diskutil eject /dev/disk2</pre>
+  </div>
+  <p class="footnote">
+    If <code>dd</code> reports “Resource busy”, unmount again or close Finder
+    windows that are using the stick. The write is finished only when the
+    command prompt returns; do not pull the stick early.
+  </p>
+
+  <h2>4.3 From Linux</h2>
+  <div class="code">
+    <div class="code-label">Linux · terminal</div>
+    <pre># 1. Find the USB device. Match the size and model, not just the letter.
+lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS
+
+# 2. Suppose it is /dev/sdX (replace X). Unmount any mounted partitions.
+sudo umount /dev/sdX? 2>/dev/null || true
+
+# 3. Write and flush
+sudo dd if=~/Downloads/cachyos-desktop-linux-261123.iso \
+  of=/dev/sdX bs=4M status=progress oflag=sync
+
+# 4. Confirm and remove
+sync
+sudo eject /dev/sdX</pre>
+  </div>
+
+  <h2>4.4 From Windows</h2>
+  <p>
+    Use <a href="https://rufus.ie/">Rufus</a> or
+    <a href="https://etcher.balena.io/">balenaEtcher</a>. Both can write the ISO
+    to a USB stick and both will erase it. If Rufus asks whether to write in
+    “ISO mode” or “DD mode”, choose <strong>DD mode</strong> for an Arch-based
+    image.
+  </p>
+  <ul class="tight">
+    <li>Rufus: select the device, select the ISO, start, and accept the warning.</li>
+    <li>balenaEtcher: Flash from file → select the ISO → Select target → Flash.</li>
+    <li>Do not use a tool that merely copies the ISO file onto a FAT32 stick; the Mac will not boot it.</li>
+  </ul>
+
+  <h2>4.5 Boot the Mac from the USB</h2>
+  <ol>
+    <li>Plug the USB into one of the two USB-C ports. If you use an adapter, try the other port too.</li>
+    <li>Shut the Mac down completely. Do not use Restart; the firmware boot picker is more reliable from a cold boot.</li>
+    <li>Press the power button, then immediately hold <kbd>Option</kbd> (⌥) until the boot picker appears.</li>
+    <li>Select <strong>EFI Boot</strong>. The icon is generic; the label may be “EFI Boot” or the name of the stick.</li>
+    <li>The CachyOS live environment should start. If it does, continue to chapter 5.</li>
+  </ol>
+
+  <div class="callout field">
+    <div class="label">Field note · the picker is picky</div>
+    <p>
+      On the reference unit, a USB 3.1 stick through a cheap USB-C hub did not
+      appear in the Option menu, while the same stick through a direct USB-C
+      adapter did. A plain USB 2.0 stick was the most reliable of all. If the
+      picker shows nothing, change the physical path before changing the ISO.
+    </p>
+  </div>
+
+  <h2>4.6 If “EFI Boot” does not appear</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:30%">Try</th><th>Why / how</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Another port or adapter</td><td>The two USB-C ports are separate Thunderbolt controllers; one may behave differently with a marginal adapter.</td></tr>
+      <tr><td>A USB 2.0 stick</td><td>Older firmware is sometimes happier with USB 2.0 enumeration than with a USB 3.1 stick.</td></tr>
+      <tr><td>Re-write with <code>dd</code></td><td>Etcher/Rufus occasionally produce a stick the Mac firmware ignores. A raw <code>dd</code> write is the most compatible.</td></tr>
+      <tr><td>Reset NVRAM</td><td>Shut down, then hold <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>P</kbd>+<kbd>R</kbd> for about 20 seconds; the display should reset.</td></tr>
+      <tr><td>Check the ISO</td><td>Verify the SHA256 again. A truncated image can still show a partial boot menu.</td></tr>
+      <tr><td>Try another USB stick</td><td>Some sticks have controllers the Mac firmware dislikes. This is annoying but common.</td></tr>
+    </tbody>
+  </table>
+</section>

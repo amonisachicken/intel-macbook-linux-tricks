@@ -1,0 +1,9 @@
+component	status	file	linux_target	source	sha256	note
+wifi	yes		brcm/brcmfmac4350c2-pcie.bin	linux-firmware	-	BCM4350C2；linux-firmware 已含（.zst）；macOS 驱动 fw 7.77.61.2，仅参考
+bluetooth	ok				-	BCM4350 UART + 芯片 ROM；macOS 10.14 无 bluetooth 固件目录，不需要 .hcd
+camera	yes	facetimehd/firmware.bin	/usr/lib/firmware/facetimehd/firmware.bin	AppleCameraInterface.kext ISP_FIRMWARE（macOS 10.14.6，gzip）	240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330	5.60.0；解压后 1,417,220 字节；Pro/12" 同款已验证
+camera-driver	info				-	facetimehd-dkms 0.7.2 已在 Pro/7.3.7 验证；12" 换 5.60.0 固件后待复验
+audio	none			内核 snd_hda_codec_cs420x（7.x 原生）	-	CS4208；无固件；AppleHDA layout-id 102 仅作参考
+fan	none			-	-	无风扇
+t2	ok			-	-	无 T2，标准驱动栈
+variant-i7	info			-	-	同型号第二台 i7-7Y75 / macOS 12.7.6：EFI 529.140.2.0.0、Wi-Fi 7.77.111.1、蓝牙 v134 c5628；macOS 固件增量见 macos-only/macos-12.7.6/README.md

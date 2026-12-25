@@ -1,0 +1,15 @@
+# MacBookPro11,5 — CachyOS deep S3 睡眠测试（2026-12-18）
+#
+# 机器状态：CachyOS 7.3.9-1-cachyos；mem_sleep=s2idle [deep]；
+#   /proc/cmdline 未写 mem_sleep_default，内核默认选 deep（测试时）。
+#   LID0 为 *enabled（未安装 lid0-wakeoff）；测试前后未改动 wakeup 源。
+# 测试方法：rtcwake -m no -s 120 设置 RTC wakealarm，随后 systemctl suspend；
+#   单次、无重启。SSH 在睡眠期间断线，约 2 分钟后重新连上。
+# 结果：PM: suspend entry (deep) 16:57:04 -> PM: suspend exit 16:59:03
+#   （1m59s，单次；RTC 设定唤醒时间 16:58:59，实际 16:59:03 唤醒）。
+# 唤醒后：Wi-Fi 5GHz（Home_5G，5745 MHz，-46 dBm，400 Mbit/s）、蓝牙 hci0、
+#   /dev/video0、LightDM/greeter、bcm5974、amdgpu 均恢复；
+#   systemctl --failed 为空；sensors 正常（TC0P 40.2°C，双风扇 2210/2028 RPM）。
+# 电量：测试前/后未做可比的 upower 采样（未做功耗结论）。
+# 结论：本机 deep 可用，LID0 保持 enabled 不会立刻唤醒（与 12,1 不同）；
+#   不需要 s2idle 重载 hook，也不需要 lid0-wakeoff。

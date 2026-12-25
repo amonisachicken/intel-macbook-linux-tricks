@@ -1,0 +1,185 @@
+<!-- ======================================================================
+     CHAPTER 6
+     ====================================================================== -->
+
+<section class="chapter" id="ch6">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part II · Install</div>
+    <div class="chapter-number">06</div>
+    <h1>First boot and baseline</h1>
+    <p class="lede">
+      A fresh CachyOS install is a moving target: the ISO’s packages are already
+      a little old by the time you install. Update once, set up the AUR helper,
+      take a snapshot, and only then start changing hardware settings.
+    </p>
+  </div>
+
+  <h2>6.1 Connect and update</h2>
+  <p>
+    Log in, connect to Wi-Fi from the desktop, and open a terminal. Update the
+    whole system before installing anything else. If the update pulls a new
+    kernel, reboot before continuing.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre># Confirm the network is really up
+nmcli device status
+ping -c 3 cachyos.org
+
+# Full system update
+sudo pacman -Syu
+
+# If a new kernel or driver was installed, reboot now
+sudo reboot</pre>
+  </div>
+  <p class="footnote">
+    During a large update, pacman may ask about replacing configuration files.
+    The safe default is to keep the package maintainer’s version unless you have
+    deliberately edited that file. Your changes in this guide come later.
+  </p>
+
+  <h2>6.2 Pick fast mirrors</h2>
+  <p>
+    CachyOS ships a mirror-ranking tool. Run it once after the first update so
+    pacman uses servers near you; this matters more than any single download
+    tweak.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre># If the command exists (CachyOS default)
+sudo cachyos-rate-mirrors
+
+# Otherwise use CachyOS Hello → Mirror settings → Update mirrors
+# Then refresh the databases
+sudo pacman -Syy</pre>
+  </div>
+  <p>
+    Do not paste a mirror list from a blog or from another country. The CachyOS
+    tool knows the current mirror set and keeps the signed repository URLs
+    intact.
+  </p>
+
+  <h2>6.3 Install an AUR helper</h2>
+  <p>
+    Two packages in this guide come from the AUR: the CS8409 audio driver and
+    <code>mbpfan</code>. Install <code>paru</code> from the CachyOS repository;
+    it is the least surprising helper and shows package diffs before building.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed paru
+
+# Smoke test
+paru --version</pre>
+  </div>
+  <p class="footnote">
+    If <code>paru</code> is not in your enabled repositories, build it from the
+    AUR once:
+    <code>sudo pacman -S --needed base-devel git</code>, then
+    <code>git clone https://aur.archlinux.org/paru.git</code>,
+    <code>cd paru</code>, <code>makepkg -si</code>.
+  </p>
+
+  <h2>6.4 Baseline packages</h2>
+  <p>
+    These are the tools the rest of the guide assumes. Most are tiny; the LTS
+    kernel comes later, in the audio section, because it needs its own reboot.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed \
+  base-devel git dkms \
+  bluez bluez-utils thermald iw \
+  lm_sensors brightnessctl bolt \
+  pavucontrol powertop \
+  pciutils usbutils smartmontools upower \
+  intel-ucode linux-firmware
+
+# Enable the thermal daemon now; it is part of the baseline
+sudo systemctl enable --now thermald</pre>
+  </div>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:27%">Package</th><th>Why it is here</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>base-devel</code>, <code>git</code>, <code>dkms</code></td><td>Build the audio driver and <code>mbpfan</code> from the AUR.</td></tr>
+      <tr><td><code>bluez</code>, <code>bluez-utils</code></td><td>Bluetooth stack and <code>bluetoothctl</code>.</td></tr>
+      <tr><td><code>thermald</code></td><td>Keeps a 15 W Kaby Lake chip from thermally throttling itself into a stall.</td></tr>
+      <tr><td><code>iw</code></td><td>Inspect and tune the Wi-Fi interface; disable power saving.</td></tr>
+      <tr><td><code>lm_sensors</code></td><td>CPU and fan temperatures; needed before tuning <code>mbpfan</code>.</td></tr>
+      <tr><td><code>brightnessctl</code></td><td>Backlight control for the F1/F2 keys via keyd.</td></tr>
+      <tr><td><code>bolt</code></td><td>Thunderbolt device authorization and hotplug.</td></tr>
+      <tr><td><code>pavucontrol</code></td><td>Choose the CS8409 analogue output and duplex profile after the audio driver is installed.</td></tr>
+      <tr><td><code>pciutils</code>, <code>usbutils</code>, <code>smartmontools</code>, <code>upower</code></td><td>Diagnostics used later: <code>lspci</code>, <code>lsusb</code>, SSD health, battery state.</td></tr>
+      <tr><td><code>intel-ucode</code>, <code>linux-firmware</code></td><td>CPU microcode and the Broadcom Wi-Fi firmware. Both are distribution packages, not local dumps.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6.5 Take a snapshot before touching hardware</h2>
+  <p>
+    CachyOS installs btrfs with snapper and Limine snapshot integration. Make a
+    named snapshot now, before the audio DKMS build, kernel changes, and display
+    tweaks. If something breaks, you can boot this snapshot from the Limine menu.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo snapper -c root list
+sudo snapper -c root create -d "pre-hardware-fixes"
+
+# Confirm it exists
+sudo snapper -c root list</pre>
+  </div>
+  <p class="footnote">
+    If <code>snapper</code> says the config does not exist, your install used a
+    non-btrfs filesystem or skipped snapshot setup. You can continue, but you
+    lose the easy rollback; be extra careful with kernel changes.
+  </p>
+
+  <h2>6.6 A quick hardware census</h2>
+  <p>
+    Save the output of these commands somewhere. They establish what “normal”
+    looks like before you change anything, and they are the first thing to check
+    when a later step misbehaves.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>uname -r
+lspci -nnk | grep -A3 -i network
+iw dev
+rfkill list
+bluetoothctl show
+aplay -l
+cat /sys/power/mem_sleep
+sensors
+upower -i "$(upower -e | grep -i bat | head -1)" | \
+  grep -E "state|percentage|capacity"</pre>
+  </div>
+  <p>
+    At this point Wi-Fi should work, Bluetooth may or may not have a controller,
+    audio will probably be silent, and <code>mem_sleep</code> may show
+    <code>[deep]</code>. Those are the three things chapter 7 fixes.
+  </p>
+
+  <h2>6.7 What not to install yet</h2>
+  <div class="callout danger">
+    <div class="label">Avoid the usual “MacBook fix” packages</div>
+    <ul class="tight">
+      <li><code>bcm4350-firmware</code> — the C5 firmware. It can brick Bluetooth on this C0 chip.</li>
+      <li><code>broadcom-wl</code> — not needed; <code>brcmfmac</code> is already the right driver.</li>
+      <li><code>facetimehd</code> / <code>facetimehd-firmware</code> — the camera is out of scope and the firmware is proprietary.</li>
+      <li>Any script that “extracts all firmware from macOS” — this model does not need it, and it may install the wrong Bluetooth blob.</li>
+      <li><code>powertop --auto-tune</code> before you understand the machine — it can disable devices you need.</li>
+    </ul>
+  </div>
+
+  <h2>6.8 Baseline checklist</h2>
+  <ul class="check">
+    <li><code>sudo pacman -Syu</code> completes without errors; rebooted if the kernel changed.</li>
+    <li><code>paru --version</code> works.</li>
+    <li>Baseline packages installed; <code>sensors</code> and <code>bluetoothctl</code> exist.</li>
+    <li>A “pre-hardware-fixes” snapper snapshot exists.</li>
+    <li>You have saved the hardware census output.</li>
+    <li>The CachyOS USB is still intact and labelled as rescue media.</li>
+  </ul>
+</section>

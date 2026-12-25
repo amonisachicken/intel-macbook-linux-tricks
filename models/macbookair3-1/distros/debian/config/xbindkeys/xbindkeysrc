@@ -1,0 +1,11 @@
+# F3：多任务 / 窗口切换
+"/usr/bin/rofi -show window"
+    F3
+
+# F4：Podium
+"$HOME/.local/bin/podium-x11 toggle"
+    F4
+
+# Caps Lock：中英文切换（keyd 将 CapsLock 转成该组合）
+"/usr/bin/fcitx5-remote -t"
+    Control+Alt+Shift+F12

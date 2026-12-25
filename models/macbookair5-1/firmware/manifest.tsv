@@ -1,0 +1,18 @@
+component	status	file	linux_target	source	sha256	note
+wifi	ok	-	broadcom-wl (wl)	CachyOS/chwd: broadcom-wl-dkms 6.30.223.271-50	-	BCM43224 14e4:4353；wl 已加载、wlan0 已连接 Home_5G（5 GHz）；主线 bcma+brcmsmac+bcm43xx-0.fw 是备选但被 chwd 黑名单禁用；不使用 macOS 固件
+wifi-kext	ref	kexts-all/IO80211Family.kext/Contents/PlugIns/AirPortBrcm4331.kext/Contents/MacOS/AirPortBrcm4331	-	/System/Library/Extensions/IO80211Family.kext	0b2b245bc7baa18abde7080c087298e1421d458b96a5cd0b7551e9e129dc5a06	本机 macOS Wi-Fi 驱动（com.apple.driver.AirPort.Brcm4331 6.1.5 匹配 pci14e4,4353；固件内嵌）；Linux 实测用 wl，不用此 kext
+wifi-kext-other	ref	kexts-all/IO80211Family.kext/Contents/PlugIns/AppleAirPortBrcm43224.kext/Contents/MacOS/AppleAirPortBrcm43224	-	/System/Library/Extensions/IO80211Family.kext	e1178a42de00f1b020bfba44a8d0ff8c4f6b15d8813d7aa1601f1a6785735561	其它芯片的 Wi-Fi 驱动（IONameMatch 不含 14e4:4353）；与本机无关，研究留档
+bluetooth	ref	kexts/IOBluetoothFamily.kext/Contents/PlugIns/IOBluetoothUSBDFU.kext/Contents/Resources/20702_821F.dfu	brcm/BCM20702A1-05ac-821f.hcd	IOBluetoothUSBDFU.kext	2231c1b4481235bdd81decc9dceeb9825097b6c9a3b503934562d26abbb07f03	BCM20702A1 USB 05ac:821f；Linux 实测 btusb+hci0 并扫描到 BLE，无需 .hcd；macOS .dfu 不是 Linux .hcd
+camera	no	-	uvcvideo	USB 05ac:8510	-	FaceTime HD 是 UVC；无独立固件；实测 mmap 抓帧成功、rw not-negotiated；用 pantheon-camera-v4l2；不要装 facetimehd
+camera-bcm1570-kext	ref	kexts/AppleCameraInterface.kext	-	/System/Library/Extensions/AppleCameraInterface.kext	-	BCM1570 摄像头驱动壳（与本机 UVC 无关）；留作研究，Linux 不用
+audio	ref	applehda/layout85.xml	snd-hda-codec-cs420x	AppleHDA.kext/Contents/Resources/layout85.xml.zlib	9c2133861de74b4e35fa332190ad34856a2ab676a1d1e0c82a5ad5d262f4bafa	CS4206，SSID 106b:5500，layout-id 85；无 codec 固件；实测 440Hz 回环通过；XML 仅作 GPIO/路由排障参考
+keyboard-trackpad	no	-	bcm5974 + hid_apple	USB 05ac:0249	-	USB HID；实测键鼠/触控板带起 Pantheon 会话；不是 applespi/SPI；无固件
+fan-battery	no	-	applesmc + mbpfan	SMC / bq20z451	-	Linux：mbpfan active、fan1 约 2281 RPM；电池循环 55、容量 78.66%；电量计固件 406 在芯片内不可提取
+ssd	no	-	ahci	SAMSUNG MZNTN512HDJH-00000	-	512 GB SATA Apple SSD；控制器固件在盘内，不可从 macOS 用户态提取；无 t302/NVMe
+thunderbolt	不可得	-	thunderbolt	SPThunderboltDataType	-	控制器固件 23.4、Link Controller 0.12.3；磁盘上无独立文件
+gpu-vbios	不可得	-	i915	-	-	Intel HD 4000 的 VBIOS/选项 ROM 在 EFI 内，无独立文件
+efi-smc	ref	efi/EFI/APPLE/EXTENSIONS/Firmware.scap	-	ESP EFI/APPLE/EXTENSIONS/Firmware.scap	ee783355cc1387e1135f375af71d3dc3343e43ef82d211e1d9cb8f17888bc039	EFI/SMC 更新胶囊；与其它机型同哈希的通用胶囊；Linux 不加载、不能刷
+efi-machine	ref	efi/EFI/APPLE/FIRMWARE/MBA51.scap	-	ESP EFI/APPLE/FIRMWARE/MBA51.scap	3ac6182098f24f07c62a4b73b1ce940fe13cbb40492cdd01502fc39664b1b22e	MacBookAir5,1 机型专属固件载荷；Linux 不加载、不能刷
+efi-bootchain	ref	standalone-i386/	-	/usr/standalone/i386	-	boot.efi、Firmware.scap、EfiLoginUI、tmbootpicker.efi 等；不是 Linux 固件，回滚参考
+kexts-all	ref	kexts-all/	全部驱动/固件容器	/System/Library/Extensions	-	全量 225 个顶层条目（185 kext + 20 bundle + 20 plugin/ppp，315 MB）：含多芯片 Wi-Fi 驱动内嵌固件（其中 AirPortBrcm4360/Atheros 等与本机无关）、AMD/NVIDIA GPU、19 个 Broadcom 蓝牙 .dfu、AppleHDA 全部 layout 等
+t2	no	-	-	sysctl hw.model	-	无 T1/T2；标准 Linux 栈；不要套用 t2linux/t2bce

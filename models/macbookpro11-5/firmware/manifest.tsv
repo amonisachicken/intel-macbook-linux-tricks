@@ -1,0 +1,18 @@
+component	status	file	linux_target	source	sha256	note
+wifi-firmware	yes		brcm/brcmfmac43602-pcie.bin	linux-firmware	-	BCM43602（14e4:43ba）；linux-firmware 已含（.zst）；本机 CachyOS 7.3.9 实测 5GHz 正常（固件 7.35.177.61；macOS 侧 7.77.111.1 仅参考）
+wifi-nvram	no		-	本机实测不需要	-	本机没有 brcmfmac43602-pcie.txt 也连 5GHz（-44 dBm，400 Mbit/s）；13,2 需要，但 11,5 与 12,1 实测不需要；kernel bug 193121 方案仅作后备
+bluetooth	none		btusb	芯片 ROM / 内置固件	-	BCM20703A1 USB 05ac:8290；linux-firmware 无 05ac:8290 的 .hcd；不要用 macOS 的 .dfu/.hex；温重启 reset 超时由 apple-bt-recover 处理
+bluetooth-dfu	ref	firmware/macos-only/macos-11.6/extensions/IOBluetoothFamily.kext/Contents/PlugIns/IOBluetoothUSBDFU.kext/Contents/Resources/20703_8290.dfu	-	/System/Library/Extensions/IOBluetoothFamily.kext/.../IOBluetoothUSBDFU.kext/Contents/Resources	34945897c89766cd979d8521640a1db9c3491d3ce67dda57440e93ab9222ea16	macOS 11.6 已归档；不是 Linux .hcd；仅供参考
+bluetooth-recover	info		-	apple-bt-recover.service	-	温重启/恢复后先给 xHCI 端口断电；仍不可用则 usbreset 05ac:8290 做设备 reset；无匹配设备自动 no-op；11,5 温重启实测恢复成功
+camera	yes	facetimehd/firmware.bin	/lib/firmware/facetimehd/firmware.bin	AppleCameraInterface 7.6.0 __DATA,ISP_FIRMWARE（macOS 11.6）	240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330	BCM1570 5.60.0；1,417,220 字节；与仓库既有 1.57.00 固件同哈希；facetimehd 0.7.2 已装，/dev/video0 1280x720 抓帧成功
+camera-driver	info		facetimehd-dkms	facetimehd-dkms 0.7.2（已安装）	-	DKMS 已装；本机 AppleCameraInterface 7.6.0 仍有实体二进制，并不只在 KC 里；已实测抓帧
+audio	none		snd-hda-codec-cs420x	主线	-	CS4208 SSID 106b:8000 / layout-id 128；上游 quirk 表暂无 106b:8000，默认 GPIO0；440Hz 扬声器→麦回环通过，100Hz 低音弱/异常，woofer 未解决；不要用 macbook12-audio-driver
+audio-hda	ref	firmware/macos-only/macos-11.6/applehda/layout128.xml,Platforms.xml	snd-hda-codec-cs420x	AppleHDA.kext/Resources	-	CS4208 layout 128 / Platforms 解压结果；Linux 仅作排障参考
+keyboard-trackpad	none		hid_apple + bcm5974	USB 05ac:0274（Apple Internal Keyboard / Trackpad）	-	不是 SPI applespi；Linux 已识别；不要装 applespi 睡眠 hook
+gpu	none		amdgpu（当前仅 dGPU）	Linux 内核 + linux-firmware	-	Linux 当前只暴露 R9 M370X 1002:6821（amdgpu 已驱动显示）；Iris Pro 5200 8086:0d26 未出现，可能需 apple_set_os/PRIME；linux-firmware 有 verde_*
+ssd	none		ahci	APPLE SSD SM0512G（PCIe AHCI 144d:a801）	-	无独立固件；不适用 NVMe D3cold 规则
+thunderbolt	ref		thunderbolt	控制器固件 27.1（无磁盘文件）	-	ESP 无 UPDATERS 目录；无法单独复制/不刷；驱动已加载，未接设备
+fan	none		applesmc + mbpfan	-	-	2015 15" 双风扇；mbpfan active，空闲约 2210/2028 RPM
+t2	ok		-	-	-	无 T2 / 无 T1，标准驱动栈
+all-firmware	ref	firmware/macos-only/macos-11.6/	-	本机只读全量备份	-	2.0 GB；含两枚 KC 与 .elides、全量 Extensions、DriverExtensions、/Library/Extensions、6 组 MobileAccessoryUpdate 资产（50 文件 / 14 个固件 blob）、MBP114.fd 等；详见 MACOS-ONLY.md
+generic-tree	ref	firmware/unassigned/macos-11.6/	-	/usr/share/firmware + /usr/standalone/firmware + /usr/standalone/i386 + AppleHDA Resources	-	项目新的 macOS 11.6 版本树；534 文件 + 1,020 链接；161 个文件为既有仓库没有的哈希；详见 firmware/unassigned/README.md

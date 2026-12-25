@@ -1,0 +1,126 @@
+<!-- ======================================================================
+     APPENDIX C — WHAT IS NOT INCLUDED
+     ====================================================================== -->
+
+<section class="appendix" id="appC">
+  <div class="chapter-kicker">Appendix C</div>
+  <h1>What is not included, and why</h1>
+  <p class="lede">
+    A Linux install can be padded with a lot of extra material: Apple firmware,
+    Windows fonts, macOS wallpapers, prebuilt theme packages, game packs, and
+    vendor app stores. Almost none of that belongs in a guide for a remote
+    owner. This appendix is the explicit exclusion list.
+  </p>
+
+  <div class="callout note">
+    <div class="label">The rule used throughout this guide</div>
+    <p>
+      If a piece of software cannot be fetched from the CachyOS/Arch
+      repositories, the AUR, or a public GitHub repository, it is not part of the
+      install. That keeps the guide reproducible, legally clean, and free of
+      files that cannot be verified by a checksum from a public source.
+    </p>
+  </div>
+
+  <h2>C.1 The exclusions</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:27%">Excluded</th><th style="width:35%">Why</th><th>What to use instead</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Apple firmware blobs, including the BCM1570 camera firmware</td>
+        <td>Proprietary, not redistributable through a package manager or GitHub; the camera also needs an out-of-tree driver.</td>
+        <td>A USB UVC webcam. If you need the internal camera, keep macOS for video calls.</td>
+      </tr>
+      <tr>
+        <td>Windows fonts (Arial, Segoe UI, Microsoft YaHei, SimSun, etc.)</td>
+        <td>Proprietary fonts; copying them from a Windows installation is a licensing problem.</td>
+        <td><code>ttf-liberation</code>, <code>ttf-carlito</code>, <code>ttf-caladea</code>, <code>noto-fonts</code>, and <code>noto-fonts-cjk</code>.</td>
+      </tr>
+      <tr>
+        <td>macOS wallpapers</td>
+        <td>Apple artwork; not a public source.</td>
+        <td><code>gnome-backgrounds</code>, <code>plasma-workspace-wallpapers</code>, or your own photos.</td>
+      </tr>
+      <tr>
+        <td>Spark Store and other vendor “app stores”</td>
+        <td>Not in the Arch repositories; packaging and redistribution terms vary.</td>
+        <td>Official repositories, the AUR, Flathub, or the vendor’s own Linux package if it exists.</td>
+      </tr>
+      <tr>
+        <td>Windows 7 games, PvZ, Angry Birds, and similar game packs</td>
+        <td>Binary game data is copyrighted and is not part of a Linux install.</td>
+        <td><code>wine</code> from the repositories, plus games you own and install yourself.</td>
+      </tr>
+      <tr>
+        <td>PWA shortcuts and Chinese web-app wrappers</td>
+        <td>They are convenience wrappers around services, not software this guide needs.</td>
+        <td>Use the browser’s “Install app” / “Create shortcut” feature for any site you use.</td>
+      </tr>
+      <tr>
+        <td>Precompiled theme and launcher binaries from a private cache</td>
+        <td>They cannot be verified by a public checksum, and they go stale against GTK/Granite updates.</td>
+        <td>Build or install the upstream GitHub release: EasySur, WhiteSur, Podium, or the Arch package group.</td>
+      </tr>
+      <tr>
+        <td>“All-in-one MacBook fix” scripts</td>
+        <td>Opaque, often include the wrong Bluetooth firmware, and can blacklist the serial driver.</td>
+        <td>The explicit steps in chapter 7, with a snapshot before each change.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout note">
+    <div class="label">Two package-manager exceptions</div>
+    <p>
+      <code>linux-firmware</code> (the Broadcom Wi-Fi firmware) and
+      <code>intel-ucode</code> (CPU microcode) are non-free components installed
+      from the distribution repositories because the hardware needs them. They
+      are ordinary packages with repository signatures, not files copied from a
+      private cache or extracted from macOS.
+    </p>
+  </div>
+
+  <h2>C.2 Why this is a feature, not a limitation</h2>
+  <ul>
+    <li><strong>Reproducibility.</strong> Anyone with the same laptop and an internet connection can follow the guide and get the same result, without a private cache or a USB hand-off.</li>
+    <li><strong>Trust.</strong> Every package comes from a signed repository or a public Git history. You can read the PKGBUILD, the install script, and the upstream source.</li>
+    <li><strong>Updates.</strong> A theme built against last year’s GTK breaks after a desktop update. Installing from upstream lets you rebuild or reinstall.</li>
+    <li><strong>Legality.</strong> Apple firmware, Windows fonts, and macOS artwork are not redistributable. A guide that ships them is not something a remote owner should rely on.</li>
+  </ul>
+
+  <h2>C.3 If you need one of the exclusions</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:30%">Need</th><th>Practical path</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Internal camera for video calls</td><td>Use a USB webcam on Linux, or keep macOS installed and boot it for FaceTime. The camera is the one component this guide does not solve.</td></tr>
+      <tr><td>A document that must use Microsoft fonts</td><td>Use Carlito/Caladea for layout-compatible editing; if the final file must be pixel-identical, open it on Windows or macOS. Do not copy fonts into Linux.</td></tr>
+      <tr><td>A macOS wallpaper</td><td>Use the open background packages, or take your own photo. The desktop will still look like a Mac with EasySur and WhiteSur.</td></tr>
+      <tr><td>A Windows-only application</td><td>Check for a Linux build, a web version, or a Flatpak first. <code>wine</code> is in the repositories if you want to experiment; it is not part of the base guide.</td></tr>
+      <tr><td>A Chinese app store</td><td>Install the vendor’s official Linux package if one exists, or use the web app. This guide does not bundle a store.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>C.4 Reproducibility</h2>
+  <p>
+    Every step in this guide can be repeated from public sources: a signed
+    repository, the AUR, or a GitHub release. There is no private cache, no
+    hand-off, and no “copy this folder from my machine” step. If a future version
+    adds a component, it must pass the same test: a public package manager, AUR,
+    or GitHub source, a verifiable checksum, and a license that allows the user
+    to install it themselves.
+  </p>
+
+  <div class="callout ok">
+    <div class="label">The result</div>
+    <p>
+      A remote owner can follow this guide with nothing but the Mac, a USB
+      stick, an internet connection, and access to public GitHub repositories.
+      No private files, no Apple firmware, no Windows fonts, and no “just copy
+      this folder” step.
+    </p>
+  </div>
+</section>

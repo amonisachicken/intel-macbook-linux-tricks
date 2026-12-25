@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NetworkManager Applet
+Comment=NetworkManager secret agent and tray icon
+Exec=nm-applet
+Icon=nm-applet
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

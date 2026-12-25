@@ -1,0 +1,13 @@
+[Unit]
+Description=MacBook8,1 Bluetooth controller cold start
+Documentation=file:/opt/macbook-revived/macbook8-1/bluetooth/README.md
+After=systemd-udevd.service network.target
+Before=bluetooth.service bluetooth.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/macbook81-bt-poweron
+
+[Install]
+WantedBy=multi-user.target

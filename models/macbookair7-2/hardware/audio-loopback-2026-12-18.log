@@ -1,0 +1,18 @@
+# MacBookAir7,2 第二台（Early 2015）— CS4208 音频回环测试（2026-12-18）
+#
+# 系统：CachyOS 7.3.9-1-cachyos；snd_hda_codec_cs420x 主线驱动；未安装第三方音频驱动。
+# 会话：LightDM + Pantheon 已登录，PipeWire 1.6.12 运行；默认 sink/source 为
+#   alsa_output/input.pci-0000_00_1b.0.analog-stereo。
+# 混音：ALSA Master Playback 80/127（63%）、Speaker 127/127（100%）、Headphone off、
+#   Capture 63/63（100%）、Internal Mic Boost 2/2（100%）；PipeWire sink 40%、source 100%；
+#   均未静音。
+# 方法：生成 2 秒 48 kHz / 16-bit / stereo 440 Hz 正弦 WAV（幅度 0.5 FS）；通过用户会话
+#   用 pw-play 播放，同时 pw-record 从默认内置麦录 5 秒 48 kHz / 16-bit / mono；
+#   取录音 1.35–2.35 s 做 Hann 窗 DFT。
+# 结果（对 32768 满量程）：
+#   窗口 RMS 13398.7；440 Hz 幅度 18912.6；
+#   邻近频点：880 Hz 1061.7、130 Hz 26.9、430 Hz 19.8、140 Hz 19.4；
+#   80–1000 Hz 粗扫峰值 440 Hz。
+# 结论：扬声器 → 内置麦克风链路可用，信号强；未安装任何第三方音频驱动。
+# 工具备注：pw-record -n 240000 写满 240000 帧 WAV 后退出码为 1；分析以完整文件为准。
+# 待人工确认：耳机插拔、外放/麦克风主观听感。

@@ -1,0 +1,19 @@
+# Debian @CODENAME@ — USTC mirror (legacy-macbook-revived default)
+# 由 scripts/debian/use-ustc-mirrors.sh 渲染；占位符会被替换为 trixie/bookworm 等。
+# 默认组件：main + non-free-firmware（BCM43224 等固件）。
+# 若要用 b43/wl 兜底（broadcom-sta-dkms 在 non-free），取消下面注释：
+# deb http://mirrors.ustc.edu.cn/debian @CODENAME@ contrib non-free
+# deb http://mirrors.ustc.edu.cn/debian @CODENAME@-updates contrib non-free
+
+deb http://mirrors.ustc.edu.cn/debian @CODENAME@ main non-free-firmware
+deb-src http://mirrors.ustc.edu.cn/debian @CODENAME@ main non-free-firmware
+
+deb http://mirrors.ustc.edu.cn/debian @CODENAME@-updates main non-free-firmware
+deb-src http://mirrors.ustc.edu.cn/debian @CODENAME@-updates main non-free-firmware
+
+deb http://mirrors.ustc.edu.cn/debian-security/ @CODENAME@-security main non-free-firmware
+deb-src http://mirrors.ustc.edu.cn/debian-security/ @CODENAME@-security main non-free-firmware
+
+# Backports：需要时可装更新的内核/驱动
+deb http://mirrors.ustc.edu.cn/debian @CODENAME@-backports main non-free-firmware
+deb-src http://mirrors.ustc.edu.cn/debian @CODENAME@-backports main non-free-firmware

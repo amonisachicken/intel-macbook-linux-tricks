@@ -1,0 +1,512 @@
+<!-- ======================================================================
+     CHAPTER 7
+     ====================================================================== -->
+
+<section class="chapter" id="ch7">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part III · Hardware</div>
+    <div class="chapter-number">07</div>
+    <h1>Hardware fixes</h1>
+    <p class="lede">
+      Most of this laptop works after the first boot. The exceptions are audio,
+      a Bluetooth trap, sleep behaviour, and a handful of comfort features. Fix
+      them in this order: network first, audio second, sleep third, polish last.
+      Each section ends with a check you can run.
+    </p>
+  </div>
+
+  <h2>7.1 Wi-Fi: working, but too eager to save power</h2>
+  <p>
+    The BCM4350 is driven by <code>brcmfmac</code> and the firmware is already
+    in <code>linux-firmware</code>. If Wi-Fi works but video calls stutter, SSH
+    lags, or ping times jump between 2 ms and 200 ms, power saving is the usual
+    culprit.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · diagnose</div>
+    <pre>lspci -nnk | grep -A3 -i network
+# Expect: Kernel driver in use: brcmfmac
+dmesg | grep -i brcmfmac
+ls /lib/firmware/brcm/ | grep -i 4350
+iw dev
+iw dev wlan0 get power_save</pre>
+  </div>
+  <p>
+    Disable power saving persistently through NetworkManager, then reload it:
+  </p>
+  <div class="code">
+    <div class="code-label">shell · persistent fix</div>
+    <pre>sudo tee /etc/NetworkManager/conf.d/99-macbook-wifi-powersave.conf >/dev/null <<'EOF'
+[connection]
+wifi.powersave = 2
+EOF
+
+sudo systemctl restart NetworkManager
+
+# Immediate check (2 = disabled)
+iw dev wlan0 get power_save</pre>
+  </div>
+  <p class="footnote">
+    If <code>wlan0</code> has a different name, use the interface shown by
+    <code>iw dev</code>. If the firmware is missing,
+    <code>sudo pacman -S linux-firmware</code> and reboot. Do not install
+    <code>broadcom-wl</code>; it is for older Broadcom chips and conflicts with
+    <code>brcmfmac</code>.
+  </p>
+
+  <h2>7.2 Bluetooth: two modules and one forbidden firmware</h2>
+  <p>
+    The Bluetooth controller is a BCM4350C0 on UART. It needs the
+    <code>8250_dw</code> serial driver to create a <code>ttyS</code> device and
+    <code>hci_uart</code> to bind the Bluetooth stack. The chip runs from its
+    internal ROM; there is no Linux firmware file to install.
+  </p>
+
+  <div class="callout danger">
+    <div class="label">The three Bluetooth “never do this” rules</div>
+    <ul class="tight">
+      <li>Never blacklist <code>8250_dw</code> or replace it with <code>/bin/false</code>. Without it there is no <code>ttyS4</code> and Bluetooth disappears.</li>
+      <li>Never install the C5 <code>BCM-0a5c-6412.hcd</code> / <code>bcm4350-firmware</code> package. This machine is a C0 revision; the wrong patch can make the controller unresponsive.</li>
+      <li>Never hot-unload <code>8250_dw</code> and reload it. Known kernel oops on this platform; reboot instead.</li>
+    </ul>
+  </div>
+
+  <div class="code">
+    <div class="code-label">shell · configure and verify</div>
+    <pre># Load both modules at boot
+sudo tee /etc/modules-load.d/apple-bluetooth.conf >/dev/null <<'EOF'
+8250_dw
+hci_uart
+EOF
+
+# Make sure nothing blacklists 8250_dw
+grep -rn "8250_dw" /etc/modprobe.d/ || true
+
+# Remove a wrong C5 firmware if some guide installed it
+ls -l /lib/firmware/brcm/BCM.hcd 2>/dev/null && \
+  sudo rm -f /lib/firmware/brcm/BCM.hcd
+
+sudo systemctl enable --now bluetooth
+sudo reboot</pre>
+  </div>
+  <p>After the reboot:</p>
+  <div class="code">
+    <div class="code-label">shell · verify</div>
+    <pre>bluetoothctl show
+# Expect a Controller line with an address
+
+lsmod | grep -E '8250_dw|hci_uart'
+ls /dev/ttyS*
+dmesg | grep -iE 'hci|bcm|8250'
+
+# Pair something
+bluetoothctl
+# inside: power on; agent on; default-agent; scan on; pair XX:...; trust XX:...; connect XX:...</pre>
+  </div>
+  <p class="footnote">
+    If <code>bluetoothctl</code> says “No default controller available”, check
+    the blacklist first, then <code>dmesg</code> for a firmware patch failure.
+    A <code>Patch command fc4c failed (-16)</code> message almost always means a
+    C5 <code>.hcd</code> is present. Remove it and reboot.
+  </p>
+
+  <h2>7.3 Audio: the one real driver project</h2>
+  <p>
+    The CS8409 codec is enumerated by the mainline kernel, but the Apple speaker
+    amplifiers sit behind GPIO/I2C lines that the mainline driver does not
+    touch. The result is a machine with a visible sound card and no sound. The
+    fix is the <code>snd-hda-macbookpro</code> DKMS driver from GitHub/AUR.
+  </p>
+
+  <div class="callout warn">
+    <div class="label">Use the 6.18 LTS kernel for this</div>
+    <p>
+      The upstream driver added support for 6.17 and later. CachyOS 7.3 moved
+      the HDA <code>jacktbl</code> API, and the reference install needed a small
+      source patch to build there. For a remote owner, the 6.18 LTS kernel is
+      the low-risk path: it avoids the patch and is what this guide uses. You
+      can still run the default kernel for everything else, but boot LTS when
+      you need audio.
+    </p>
+  </div>
+
+  <h3>Step 1 — install the LTS kernel</h3>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed linux-cachyos-lts linux-cachyos-lts-headers
+
+# Regenerate the Limine entries so the LTS kernel appears in the menu
+sudo limine-mkinitcpio
+sudo reboot</pre>
+  </div>
+  <p>
+    At the Limine menu, choose the entry that contains <code>6.18</code>. Then
+    confirm:
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>uname -r
+# Expect something like 6.18.66-cachyos-lts</pre>
+  </div>
+  <p class="footnote">
+    To make LTS the default, set <code>default_entry</code> in
+    <code>/boot/limine.conf</code> to the LTS entry number (entries start at 1).
+    Kernel updates can renumber entries, so check the menu after a large update.
+    If you prefer, simply select LTS from the Limine menu at each boot.
+  </p>
+
+  <h3>Step 2 — build and install the driver</h3>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>paru -S --needed snd-hda-macbookpro-dkms-git
+
+# The build takes a few minutes; the fan may spin up.
+dkms status
+# Expect: snd-hda-macbookpro/0.1, 6.18.x-cachyos-lts, x86_64: installed
+
+sudo reboot</pre>
+  </div>
+  <p class="footnote">
+    The AUR package installs the driver source and lets DKMS build it against
+    the running kernel. It does not install firmware; none is needed for audio.
+    If <code>paru</code> asks about a provider, accept the default.
+  </p>
+
+  <h3>Step 3 — verify the sound</h3>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre># The card and codec should be visible
+aplay -l
+# Expect a CS8409 card and an Analogue device
+
+lsmod | grep -i cs8409
+dkms status
+
+# Turn the volume down before this; hw devices have no attenuator
+speaker-test -c2 -twav -l1</pre>
+  </div>
+  <p>
+    Open <code>pavucontrol</code> → Configuration and choose
+    <strong>Analogue Stereo Output</strong> for speakers, or
+    <strong>Analogue Stereo Duplex</strong> if you need the internal microphone.
+    Then test headphones: plugging them in should switch the output
+    automatically.
+  </p>
+
+  <table class="compact">
+    <thead>
+      <tr><th style="width:30%">Symptom</th><th>Check / fix</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>No card at all</td><td><code>lspci -nnk | grep -A3 -i audio</code>; ensure <code>snd_hda_intel</code> is loaded. Reboot after installing the driver.</td></tr>
+      <tr><td>Card present, silence</td><td><code>lsmod | grep cs8409</code>; if only the mainline module is loaded, the DKMS build did not install or you are on the wrong kernel.</td></tr>
+      <tr><td>Headphones work, speakers silent</td><td>The amplifiers are not initialized. Confirm you booted LTS and the DKMS module is loaded; reinstall the AUR package if needed.</td></tr>
+      <tr><td>DKMS build fails</td><td><code>dkms status</code>, then read <code>/var/lib/dkms/snd-hda-macbookpro/0.1/build/make.log</code>. Confirm <code>linux-cachyos-lts-headers</code> matches <code>uname -r</code>.</td></tr>
+      <tr><td>Sound disappears after suspend</td><td>Upstream power management is incomplete. Reboot, or reload the codec module; do not expect perfect suspend/resume audio.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout note">
+    <div class="label">Do not use raw hw:0,0 for volume</div>
+    <p>
+      The driver’s raw hardware device has no volume control. Use the default
+      PipeWire/PulseAudio device or <code>plughw</code>; otherwise the first
+      <code>speaker-test</code> can be painfully loud.
+    </p>
+  </div>
+
+  <h2>7.4 Sleep and wake: s2idle is the default for a reason</h2>
+  <p>
+    This machine supports both <code>s2idle</code> (suspend-to-idle) and
+    <code>deep</code> (S3). The reference install uses <strong>s2idle</strong>:
+    wake takes about five seconds and Wi-Fi, Bluetooth, and Thunderbolt survive.
+    Deep S3 resumes faster in theory, but Thunderbolt can take ~40 seconds and
+    the Broadcom Wi-Fi can fail to recover.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · check</div>
+    <pre>cat /sys/power/mem_sleep
+# Good: [s2idle] deep
+# If it shows [deep] s2idle, set the kernel parameter below.
+
+cat /proc/cmdline | tr ' ' '\n' | grep mem_sleep</pre>
+  </div>
+  <p>
+    To make s2idle the default, append it to the Limine kernel command line and
+    regenerate:
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre># Edit the file and add mem_sleep_default=s2idle inside the quoted
+# KERNEL_CMDLINE[default] value, then:
+sudo nano /etc/default/limine
+sudo limine-mkinitcpio
+sudo reboot
+
+# Verify after reboot
+cat /sys/power/mem_sleep</pre>
+  </div>
+  <p class="footnote">
+    If you use GRUB, add <code>mem_sleep_default=s2idle</code> to
+    <code>GRUB_CMDLINE_LINUX_DEFAULT</code> and run
+    <code>sudo grub-mkconfig -o /boot/grub/grub.cfg</code>.
+  </p>
+
+  <h3>Wake problems, in order</h3>
+  <ol>
+    <li><strong>Black screen or flicker after wake:</strong> add <code>i915.enable_psr=0</code> to the same kernel command line; regenerate and reboot.</li>
+    <li><strong>Trackpad dead after wake:</strong> reload <code>applespi</code> with <code>sudo modprobe -r applespi &amp;&amp; sudo modprobe applespi</code>. A sleep hook can automate this later.</li>
+    <li><strong>Thunderbolt dock missing after wake:</strong> unplug the dock before suspending, or accept a slow resume. Do not switch to deep S3 to “fix” it.</li>
+    <li><strong>Wi-Fi gone after wake:</strong> this is the deep-S3 failure mode. Stay on s2idle; reboot if the controller is already stuck.</li>
+  </ol>
+
+  <div class="callout field">
+    <div class="label">Field note · kernel parameters that did not help</div>
+    <p>
+      <code>pcie_port_pm=off</code>, <code>thunderbolt.host_reset=0</code>, and
+      <code>clx=0</code> were tested on this model and either made no difference
+      or broke Thunderbolt probing. Do not collect random kernel parameters from
+      forum posts; start with s2idle and PSR off.
+    </p>
+  </div>
+
+  <h2>7.5 Display and brightness</h2>
+  <p>
+    The panel is 2560×1600 at 227 PPI. <code>i915</code> drives it natively. If
+    you see intermittent flicker, a half-drawn frame, or a black flash, disable
+    Panel Self Refresh:
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre># Add i915.enable_psr=0 to KERNEL_CMDLINE[default] in /etc/default/limine
+sudo nano /etc/default/limine
+sudo limine-mkinitcpio
+sudo reboot
+
+# Check what the kernel did
+dmesg | grep -i psr
+ls /sys/class/backlight/</pre>
+  </div>
+  <p>
+    Brightness is controlled through <code>applesmc</code> / the i915 backlight.
+    Test it directly before wiring the keys:
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>brightnessctl -l
+brightnessctl set 50%
+brightnessctl set 5%-
+brightnessctl set 5%+</pre>
+  </div>
+  <p>
+    The F1/F2 keys emit <code>brightnessdown</code>/<code>brightnessup</code>.
+    Pantheon has no backlight daemon, so §7.6 binds those keys to
+    <code>brightnessctl</code> via keyd.
+  </p>
+
+  <h2>7.6 Keyboard, trackpad, and the Mac modifier keys</h2>
+  <p>
+    <code>applespi</code> handles both the keyboard and the trackpad. Its default
+    <code>fnmode=1</code> makes the top row behave like media keys (brightness,
+    volume, playback), which is closer to macOS. If you want F1–F12 as primary,
+    switch to <code>fnmode=2</code>:
+  </p>
+  <div class="code">
+    <div class="code-label">shell · optional</div>
+    <pre>echo 'options applespi fnmode=2' | sudo tee /etc/modprobe.d/applespi.conf
+sudo mkinitcpio -P
+sudo reboot</pre>
+  </div>
+
+  <h3>Cmd becomes Ctrl, right Cmd becomes Super</h3>
+  <p>
+    <code>keyd</code> gives the Mac keyboard a familiar feel without breaking
+    terminal shortcuts: the left Command key acts as Ctrl, the right Command key
+    acts as Super, and the physical Ctrl key stays Ctrl.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed keyd
+sudo systemctl enable --now keyd
+
+sudo tee /etc/keyd/macbook.conf >/dev/null <<'EOF'
+[ids]
+*
+
+[main]
+# Left Command -> Ctrl (Cmd+C, Cmd+V, Cmd+Tab muscle memory)
+leftmeta = layer(control)
+# Right Command -> Super (launcher / window management)
+rightmeta = layer(meta)
+# Optional: Caps Lock -> Ctrl+Space for an input method
+# capslock = macro(C-space)
+# Brightness keys on this panel
+brightnessdown = command(/usr/bin/brightnessctl set 5%-)
+brightnessup = command(/usr/bin/brightnessctl set 5%+)
+EOF
+
+sudo keyd reload
+keyd check</pre>
+  </div>
+  <p class="footnote">
+    <code>layer(control)</code> is the keyd 2.6 syntax; assigning
+    <code>leftmeta = leftcontrol</code> directly produces warnings and unstable
+    combos. If keyd misbehaves, stop the service
+    (<code>sudo systemctl stop keyd</code>), remove
+    <code>/etc/keyd/macbook.conf</code>, and reboot. Test with
+    <code>keyd monitor</code> in one terminal while typing in another.
+  </p>
+
+  <h3>Trackpad feel</h3>
+  <div class="code">
+    <div class="code-label">shell · user session</div>
+    <pre>gsettings set org.gnome.desktop.peripherals.touchpad natural-scroll true
+gsettings set org.gnome.desktop.peripherals.touchpad tap-to-click true
+gsettings set org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled true
+gsettings set org.gnome.desktop.peripherals.touchpad disable-while-typing true</pre>
+  </div>
+  <p>
+    Force Touch pressure and haptics are not supported. The trackpad clicks like
+    a normal clickpad; tap-to-click and two-finger scrolling are the closest
+    approximation to macOS.
+  </p>
+
+  <h2>7.7 Fan and thermals</h2>
+  <p>
+    The SMC fan curve is quiet-first: the machine can get hot before the fan
+    ramps. <code>mbpfan</code> gives a more predictable curve. First make the
+    sensors visible:
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo sensors-detect --auto
+sensors
+# Expect core temperatures and a fan RPM line</pre>
+  </div>
+  <p>Then install and configure <code>mbpfan</code>:</p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>paru -S --needed mbpfan
+
+sudo tee /etc/mbpfan.conf >/dev/null <<'EOF'
+[general]
+low_temp = 55
+high_temp = 72
+max_temp = 85
+polling_interval = 5
+EOF
+
+sudo systemctl enable --now mbpfan
+systemctl status mbpfan --no-pager
+sensors</pre>
+  </div>
+  <p class="footnote">
+    The curve starts the fan at 55 °C and reaches full speed at 72 °C. It is a
+    compromise between silence and sustained compiles; lower <code>low_temp</code>
+    for a cooler but noisier machine. On a nine-year-old laptop, cleaning the
+    fan and replacing the thermal paste is worth more than any curve.
+  </p>
+
+  <h2>7.8 Battery and power</h2>
+  <p>
+    CachyOS uses <code>power-profiles-daemon</code> by default. Check the current
+    profile and the battery:
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>powerprofilesctl get
+powerprofilesctl set balanced
+
+upower -e
+upower -i "$(upower -e | grep -i bat | head -1)" | \
+  grep -E "state|percentage|capacity|time to empty"</pre>
+  </div>
+  <p>
+    If you prefer TLP, install it and disable PPD; do not run both. The Mac SMC
+    does <strong>not</strong> support a Linux charge threshold, so TLP’s
+    <code>START/STOP_CHARGE_THRESH_BAT*</code> settings do nothing here.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · optional TLP instead of PPD</div>
+    <pre>sudo pacman -S --needed tlp tlp-rdw
+sudo systemctl disable --now power-profiles-daemon
+sudo systemctl enable --now tlp
+
+sudo tee /etc/tlp.d/50-macbook.conf >/dev/null <<'EOF'
+CPU_SCALING_GOVERNOR_ON_AC=performance
+CPU_SCALING_GOVERNOR_ON_BAT=schedutil
+CPU_ENERGY_PERF_POLICY_ON_AC=performance
+CPU_ENERGY_PERF_POLICY_ON_BAT=power
+PLATFORM_PROFILE_ON_AC=performance
+PLATFORM_PROFILE_ON_BAT=low-power
+WIFI_PWR_ON_AC=off
+WIFI_PWR_ON_BAT=on
+PCIE_ASPM_ON_AC=performance
+PCIE_ASPM_ON_BAT=powersupersave
+SOUND_POWER_SAVE_ON_AC=0
+SOUND_POWER_SAVE_ON_BAT=1
+EOF
+
+sudo systemctl restart tlp
+tlp-stat -s</pre>
+  </div>
+  <p class="footnote">
+    Do not enable hibernation. With 8 GB of RAM and a btrfs root, a hibernation
+    image is slow and adds a swap-file failure mode you do not need. zram
+    (CachyOS default) is the right swap strategy; check with <code>zramctl</code>.
+  </p>
+
+  <h2>7.9 Camera: out of scope, on purpose</h2>
+  <p>
+    The FaceTime HD camera is a BCM1570. Driving it requires the
+    <code>facetimehd</code> out-of-tree driver <em>and</em> a proprietary Apple
+    firmware blob extracted from a macOS installer. That blob is not available
+    through a package manager or a public GitHub repository in a form this guide
+    can recommend, so it is deliberately excluded.
+  </p>
+  <div class="callout note">
+    <div class="label">The practical alternative</div>
+    <p>
+      Use a USB UVC webcam. It works with <code>uvcvideo</code> out of the box
+      and is supported by every video-call app. Test it with
+      <code>ls /dev/video*</code> and open <code>pantheon-camera</code> (from the
+      Pantheon group) or any camera app. Do not install <code>facetimehd</code>
+      unless you are prepared to manage the proprietary firmware yourself.
+    </p>
+  </div>
+
+  <h2>7.10 Thunderbolt and external displays</h2>
+  <p>
+    Both USB-C ports are Thunderbolt 3. Basic hotplug works through the
+    <code>thunderbolt</code> kernel driver and the <code>bolt</code> daemon.
+    Displays using DisplayPort alt mode usually work without configuration.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>boltctl list
+# If a device is listed but unauthorized:
+sudo boltctl authorize <uuid>
+
+boltctl monitor
+# Plug the dock/display and watch the authorization flow
+
+dmesg | grep -i thunderbolt</pre>
+  </div>
+  <ul class="tight">
+    <li>If an external display stays black, try another cable/adapter and the other USB-C port before changing kernel parameters.</li>
+    <li>If a dock works but wake from suspend does not, unplug the dock before closing the lid. This is a firmware/driver limitation, not a reason to switch to deep S3.</li>
+    <li>If <code>boltctl</code> is missing, install <code>bolt</code> (it is in the baseline set).</li>
+  </ul>
+
+  <h2>7.11 Hardware sign-off</h2>
+  <ul class="check">
+    <li>Wi-Fi reconnects after reboot; <code>iw dev wlan0 get power_save</code> says off.</li>
+    <li><code>bluetoothctl show</code> lists a controller; a mouse or headset pairs.</li>
+    <li><code>aplay -l</code> shows CS8409; speakers and headphones play; <code>pavucontrol</code> sees the analogue profiles.</li>
+    <li><code>cat /sys/power/mem_sleep</code> shows <code>[s2idle]</code>; suspend/resume works.</li>
+    <li>Brightness keys change the backlight; <code>keyd check</code> passes.</li>
+    <li><code>sensors</code> shows temperatures and fan; <code>mbpfan</code> is active.</li>
+    <li>A USB webcam appears as <code>/dev/video0</code>; the internal camera is knowingly unused.</li>
+    <li>An external display or dock works on at least one port.</li>
+  </ul>
+</section>

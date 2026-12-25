@@ -1,0 +1,19 @@
+# Pin the game Wine stack to the previous model's versions.
+# Debian Wine: 10.0 (wine64/wine32/libwine); WineHQ: 11.23 (/opt/wine-devel).
+# Do not let apt pull WineHQ 12.x or a newer Debian Wine major.
+
+Package: winehq-devel wine-devel wine-devel-amd64 wine-devel-i386
+Pin: version 11.23*
+Pin-Priority: 1001
+
+Package: winehq-devel wine-devel wine-devel-amd64 wine-devel-i386
+Pin: version *
+Pin-Priority: -1
+
+Package: wine wine64 wine32 libwine
+Pin: version 10.0*
+Pin-Priority: 1001
+
+Package: wine wine64 wine32 libwine
+Pin: version *
+Pin-Priority: -1

@@ -1,0 +1,37 @@
+#!/bin/bash
+# intel-macbook-linux-tricks: keep per-link DHCP/RA DNS out of systemd-resolved.
+# NetworkManager.conf's [connection] section cannot default ipv4.ignore-auto-dns,
+# so enforce it for every wired/wireless connection at runtime, then clear the
+# link DNS that NetworkManager may already have pushed.
+IFACE="${1:-}"
+ACTION="${2:-}"
+[ -n "$IFACE" ] || exit 0
+case "$ACTION" in
+  up|dhcp4-change|dhcp6-change) ;;
+  *) exit 0 ;;
+esac
+
+TYPE="$(nmcli -t -f DEVICE,TYPE connection show --active 2>/dev/null \
+  | awk -F: -v d="$IFACE" '$1 == d {print $2; exit}')"
+case "$TYPE" in
+  802-3-ethernet|802-11-wireless) ;;
+  *) exit 0 ;;
+esac
+
+UUID="$(nmcli -t -f UUID,DEVICE connection show --active 2>/dev/null \
+  | awk -F: -v d="$IFACE" '$2 == d {print $1; exit}')"
+if [ -n "$UUID" ]; then
+  nmcli connection modify "$UUID" \
+    ipv4.ignore-auto-dns yes ipv6.ignore-auto-dns yes >/dev/null 2>&1 || true
+fi
+
+# NetworkManager may asynchronously re-apply DHCP-derived link DNS when the
+# profile change is processed. Wait for it to settle, then clear repeatedly.
+# Global resolved DNS (Domains=~.) handles all queries.
+for _ in 1 2 3 4; do
+  sleep 1
+  resolvectl dns "$IFACE" "" >/dev/null 2>&1 || true
+  resolvectl domain "$IFACE" "" >/dev/null 2>&1 || true
+done
+resolvectl flush-caches >/dev/null 2>&1 || true
+exit 0

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MacBook Pro 2017 Linux Revival — CachyOS Field Guide</title>
+  <meta name="author" content="MacBook Revived Project">
+  <meta name="description" content="An English, field-tested guide to installing CachyOS on a 2017 13-inch MacBook Pro without Touch Bar (MacBookPro14,1), fixing its hardware, and turning it into a daily-driver Linux laptop.">
+  <meta name="keywords" content="MacBookPro14,1, MacBook Pro 2017, CachyOS, Linux, Apple, Broadcom BCM4350, Cirrus CS8409, Pantheon, installation guide">
+  <meta name="generator" content="WeasyPrint">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================================================================
+     COVER
+     ====================================================================== -->
+
+<section class="cover">
+  <div class="brand-row">
+    <div class="brand">MacBook Revived Project</div>
+    <div class="edition">Field Guide 01 · English</div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="kicker">CachyOS on an Intel Mac</div>
+
+  <h1>Bring a 2017 MacBook Pro <span class="thin">back to life.</span></h1>
+
+  <p class="subtitle">
+    A field-tested installation and hardware guide for the 13-inch,
+    non-Touch Bar model — from the first USB stick to a quiet,
+    daily-driver Linux laptop.
+  </p>
+
+  <div class="chips">
+    <span class="chip">MacBookPro14,1</span>
+    <span class="chip">13-inch · 2017</span>
+    <span class="chip">Kaby Lake</span>
+    <span class="chip">No T2</span>
+    <span class="chip">CachyOS</span>
+  </div>
+
+  <img class="art" src="assets/laptop.svg" alt="Line drawing of a MacBook Pro running a CachyOS terminal with Wi-Fi, Bluetooth, audio and s2idle working.">
+
+  <div class="foot">
+    Edition 1.0 · December 2026 · Derived from a reference install on the same model
+    <span class="right">For remote owners</span>
+  </div>
+</section>
+
+<!-- ======================================================================
+     CONTENTS
+     ====================================================================== -->
+
+<section class="toc" id="toc">
+  <div class="kicker">Contents</div>
+  <h1>What is inside</h1>
+  <p class="lede">
+    A linear path from a stock Mac to a CachyOS install that boots, connects,
+    plays sound, sleeps, and feels at home on a desk. Read the front matter
+    first; the rest is designed to be followed in order.
+  </p>
+
+  <ol>
+    <li class="part">Front matter</li>
+    <li><span class="num">—</span><a href="#before">Before you begin</a></li>
+    <li><span class="num">—</span><a href="#plan">The plan, at a glance</a></li>
+
+    <li class="part">Part I · Prepare</li>
+    <li><span class="num">01</span><a href="#ch1">Know the machine</a></li>
+    <li><span class="num">02</span><a href="#ch2">Prepare macOS</a></li>
+    <li><span class="num">03</span><a href="#ch3">Download and verify CachyOS</a></li>
+    <li><span class="num">04</span><a href="#ch4">Make the USB installer</a></li>
+
+    <li class="part">Part II · Install</li>
+    <li><span class="num">05</span><a href="#ch5">Install CachyOS</a></li>
+    <li><span class="num">06</span><a href="#ch6">First boot and baseline</a></li>
+
+    <li class="part">Part III · Hardware</li>
+    <li><span class="num">07</span><a href="#ch7">Hardware fixes</a></li>
+
+    <li class="part">Part IV · Desktop and daily use</li>
+    <li><span class="num">08</span><a href="#ch8">The Pantheon desktop</a></li>
+    <li><span class="num">09</span><a href="#ch9">Applications and tools</a></li>
+    <li><span class="num">10</span><a href="#ch10">Daily driving and recovery</a></li>
+    <li><span class="num">11</span><a href="#ch11">Verification</a></li>
+    <li><span class="num">12</span><a href="#ch12">Troubleshooting</a></li>
+
+    <li class="part">Appendices</li>
+    <li><span class="num">A</span><a href="#appA">Command cheat sheet</a></li>
+    <li><span class="num">B</span><a href="#appB">Sources and further reading</a></li>
+    <li><span class="num">C</span><a href="#appC">What is not included, and why</a></li>
+  </ol>
+</section>

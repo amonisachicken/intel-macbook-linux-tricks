@@ -1,0 +1,5 @@
+# MacBook8,1: the LPSS UART at 00:15.5 is muxed between Bluetooth (BCM4350C0)
+# and the SSD debug port by PCH GPIO 36.  Nothing else drives the pad, so pin
+# it low (Bluetooth) as soon as the UART controller appears, before bluetoothd
+# sends the first HCI command.
+ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:00:15.5", RUN+="/usr/lib/udev/macbook81-bt-uart-mux"

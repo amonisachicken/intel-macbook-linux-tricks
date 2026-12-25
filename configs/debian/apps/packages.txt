@@ -1,0 +1,20 @@
+# 精选 GUI 应用（Debian 13；--no-install-recommends）
+# Chromium 作为 PWA runtime
+chromium
+chromium-l10n
+# 媒体
+vlc
+# 远程桌面 + 协议插件
+remmina
+remmina-plugin-rdp
+remmina-plugin-vnc
+remmina-plugin-spice
+remmina-plugin-x2go
+remmina-plugin-www
+remmina-plugin-exec
+# 写作 / 计算器
+focuswriter
+kcalc
+# 字体
+fonts-noto-cjk
+fonts-liberation2

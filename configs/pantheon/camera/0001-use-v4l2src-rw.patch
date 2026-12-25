@@ -1,0 +1,19 @@
+diff --git a/src/Widgets/CameraView.vala b/src/Widgets/CameraView.vala
+index 765c04b..5528853 100644
+--- a/src/Widgets/CameraView.vala
++++ b/src/Widgets/CameraView.vala
+@@ -223,7 +223,13 @@ public class Camera.Widgets.CameraView : Gtk.Box {
+                 }
+             }
+ 
+-            var device_src = camera.create_element (VIDEO_SRC_NAME);
++            var device = Environment.get_variable ("CAMERA_DEVICE");
++            if (device == null || device == "") device = "/dev/video0";
++            var io_mode = 1;
++            if (Environment.get_variable ("CAMERA_IO_MODE") == "mmap") io_mode = 2;
++            var device_src = Gst.ElementFactory.make ("v4l2src", "v4l2src");
++            device_src.set ("device", device);
++            device_src.set ("io-mode", io_mode);
+             pipeline = (Gst.Pipeline) Gst.parse_launch (
+                 "decodebin name=decodebin ! " +
+                 "videoflip method=horizontal-flip name=hflip ! " +

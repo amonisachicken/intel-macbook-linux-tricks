@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Re-create the top-level Limine direct default after any initramfs/config update.
+# The direct entry copies hashed path/module_path/cmdline from //linux-cachyos; without
+# this hook those BLAKE2b hashes go stale after non-kernel-triggered initramfs rebuilds.
+set -u
+[ -x /usr/local/bin/fix-limine-default ] || exit 0
+exec /usr/local/bin/fix-limine-default

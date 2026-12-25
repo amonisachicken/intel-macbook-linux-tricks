@@ -1,0 +1,81 @@
+{
+  "status" : "complete",
+  "collector" : {
+    "name" : "Intel Mac 机型适配实用工具",
+    "version" : "1.0.3",
+    "bundle_id" : "dev.macbookrevived.collector"
+  },
+  "warnings" : [
+
+  ],
+  "collected_at" : "2026-12-23T21:56:46+08:00",
+  "firmware" : {
+    "bluetooth" : {
+      "status" : "not_required",
+      "note" : "蓝牙由内核\/UART\/USB 驱动；不要从 macOS 复制 .hex\/.dfu\/.hcd"
+    },
+    "wifi_t2" : {
+      "status" : "not_applicable",
+      "requested_files_line" : null,
+      "files" : [
+
+      ],
+      "note" : null
+    },
+    "facetimehd" : {
+      "status" : "collected",
+      "known_hash" : true,
+      "source" : "\/System\/Library\/Extensions\/AppleCameraInterface.kext\/Contents\/MacOS\/AppleCameraInterface 的 __DATA,ISP_FIRMWARE 段",
+      "file" : "facetimehd\/firmware.bin",
+      "note" : "BCM1570 ISP 固件；与项目已验证的 5.60.0 哈希一致",
+      "sha256" : "240ef2e991f1d089d8228ce11d92b66bfa4b3d7289ec4fee228b64a713024330"
+    },
+    "t2" : false
+  },
+  "machine" : {
+    "boot_rom_version" : "529.120.1.0.0",
+    "model_name" : "MacBook",
+    "model_year" : null,
+    "model_slug" : "macbook9-1",
+    "t1" : false,
+    "smc_version" : "2.35f108",
+    "cpu" : "Intel(R) Core(TM) m3-6Y30 CPU @ 0.90GHz",
+    "model_id" : "MacBook9,1",
+    "t2" : false,
+    "system_firmware_version" : "529.120.1.0.0",
+    "wifi_card_type" : "Wi-Fi  (0x14E4, 0x158)",
+    "bluetooth_chipset" : "BCM4350",
+    "audio_layout_id" : 101,
+    "camera_pci" : "14e4:1570",
+    "macos_build" : "21H1320",
+    "wifi_chipset" : "BCM4350C2",
+    "gpu" : [
+      "Intel HD Graphics 515"
+    ],
+    "macos_version" : "12.7.6",
+    "macos_major" : 12,
+    "bluetooth_transport" : "uart",
+    "audio_codec" : "CS4208",
+    "camera_transport" : "facetimehd",
+    "serial_collected" : false,
+    "memory_gib" : 8,
+    "display" : [
+      "2304 x 1440 Retina"
+    ],
+    "memory_bytes" : 8589934592,
+    "architecture" : "x86_64",
+    "wifi_linux" : {
+      "status" : "linux-firmware",
+      "chipset" : "BCM4350C2",
+      "firmware" : "brcm\/brcmfmac4350c2-pcie.bin",
+      "note" : "BCM4350C2：linux-firmware 已有固件；macOS 不提供 Linux 可用的 clm_blob，部分 5GHz 信道可能受限",
+      "driver" : "brcmfmac"
+    },
+    "wifi_pci" : "14e4:43a3",
+    "audio_codec_id" : "0x10134208",
+    "cpu_cores" : 4,
+    "model_identifier" : "MacBook9,1"
+  },
+  "schema_version" : 1,
+  "package_name" : "MacBook-macbook9-1-20261223-215646"
+}

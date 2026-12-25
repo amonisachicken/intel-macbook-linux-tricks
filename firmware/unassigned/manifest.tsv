@@ -1,0 +1,29 @@
+component	source_path	local_path	files	symlinks	bytes	note
+share-firmware	/usr/share/firmware	macos-12.7.6/share-firmware	484	1254	36559572	Wi-Fi/BT/multitouch/hidfw/isp 全量；包含大量非本机芯片固件
+standalone	/usr/standalone/firmware	macos-12.7.6/standalone	77	128	92405775	全量；含 T2 专用 S4E/t302/SLAM、nfrestore、iBridge1_1、MCDP29XX、FUD
+standalone-i386	/usr/standalone/i386	macos-12.7.6/standalone-i386	17	0	28716291	全量；EFI 启动链、Firmware.scap、im4m/EfiLoginUI 等
+applehda-resources	/System/Library/Extensions/AppleHDA.kext/Contents/Resources	macos-12.7.6/applehda-resources	91	0	456134	AppleHDA 340.2 的全部 layout/Platforms 与本地化资源（研究用）
+share-firmware	/usr/share/firmware	macos-13.6.5/share-firmware	739	2149	64825964	Wi-Fi/BT/multitouch/hidfw/isp 全量；含与本机 BCM4350 无关的 C-4355/C-4364/C-4377/C-4378/C-4387 等
+standalone	/usr/standalone/firmware	macos-13.6.5/standalone	82	142	96786950	全量；含 T2 专用 S4E/t302/SLAM/PFX、iBridge1_1、nfrestore、MCDP29XX、FUD
+standalone-i386	/usr/standalone/i386	macos-13.6.5/standalone-i386	17	0	28725507	全量 EFI 启动链：Firmware.scap、apfs.efi、boot.efi、EfiLoginUI、im4m、preboot.plist 等
+applehda-resources	/System/Library/Extensions/AppleHDA.kext/Contents/Resources	macos-13.6.5/applehda-resources	53	0	415359	AppleHDA 440.2 的 layout/Platforms 与本地化资源（研究用）
+kexts-all	/System/Library/Extensions	macos-10.8.5/kexts-all	4148	0	317582447	10.8.5 全量 /System/Library/Extensions（225 个顶层条目：185 kext + 20 bundle + 20 plugin/ppp）：多芯片 Wi-Fi 驱动（BCM43224/4331/4360/Atheros）内嵌固件、19 个蓝牙 .dfu、AMD/NVIDIA GPU、AppleHDA 等；含与本机无关和 Linux 不可用的驱动
+standalone-i386	/usr/standalone/i386	macos-10.8.5/standalone-i386	13	0	25014838	10.8.5 EFI 启动链整棵：Firmware.scap、boot.efi、EfiLoginUI、tmbootpicker.efi 等
+applehda-resources	/System/Library/Extensions/AppleHDA.kext/Contents/Resources	macos-10.8.5/applehda-resources	108	0	431131	AppleHDA 10.8.5 全部 layout*/Platforms .zlib 与本地化资源（研究用）
+applehda	同上的 .xml.zlib 解压结果	macos-10.8.5/applehda	78	0	5272027	78 个 layout*/Platforms XML（AppleHDA 10.8.5，解压后；CS4206 参考 layout85）
+share-firmware	/usr/share/firmware	macos-11.6/share-firmware	349	914	31622293	macOS 11.6 全量；wifi 5 个芯片目录（C-4355/C-4364 B2/B3/C-4377/C-4378）+ multitouch/hidfw/isp；含与本机 BCM43602 无关的其它芯片固件
+standalone	/usr/standalone/firmware	macos-11.6/standalone	77	106	91492055	全量；含 T2 专用 S4E/t302/SLAM、nfrestore、MCDP29XX、FUD（含 AMD GPU payload）、iBridge1_1、USB-C_HPM,11.bin
+standalone-i386	/usr/standalone/i386	macos-11.6/standalone-i386	17	0	28776643	全量 EFI 启动链：Firmware.scap/apfs.efi/apfs_aligned.efi/boot.efi/EfiLoginUI/preboot.plist 等
+applehda-resources	/System/Library/Extensions/AppleHDA.kext/Contents/Resources	macos-11.6/applehda-resources	91	0	456150	AppleHDA 283.15 的全部 layout/Platforms 与本地化资源（研究用）
+share-firmware	/usr/share/firmware	macos-10.15.7/share-firmware	353	496	6081782	MacBook10,1 第三台（10.15.7 19H15）；只有 wifi/（含 C-4355/C-4364/C-4377/C-4378 等非本机芯片固件）
+standalone	/usr/standalone/firmware	macos-10.15.7/standalone	64	0	75705422	全量；FUD/MultiUpdater、iBridge1_1Customer.bundle、nfrestore；无 T2 的 S4E/t302 等
+standalone-i386	/usr/standalone/i386	macos-10.15.7/standalone-i386	43	0	29326424	19H15 EFI 启动链；apfs.efi、boot.efi im4m、SecureBoot 为本仓新哈希
+applehda-resources	/System/Library/Extensions/AppleHDA.kext/Contents/Resources	macos-10.15.7/applehda-resources	91	0	455784	AppleHDA 283.15 的全部 layout/Platforms 与本地化资源（研究用）
+kexts-all	/System/Library/Extensions	macos-10.11.6/kexts-all	3558	0	614016348	10.11.6 全量 /System/Library/Extensions（275 个顶层条目：216 kext + 37 bundle + 12 plugin）：多芯片 Wi-Fi 驱动内嵌固件（本机 BCM43602 在 AirPortBrcm4360，7.21.95.178）、蓝牙 .dfu（含 20703_8290/8291/8294）、AMD/NVIDIA GPU、AppleHDA 274.12 等；含与本机无关和 Linux 不可用的驱动
+standalone-i386	/usr/standalone/i386	macos-10.11.6/standalone-i386	14	0	25357128	10.11.6 EFI 启动链整棵：Firmware.scap、boot.efi、EfiLoginUI 等 14 个文件
+applehda-resources	/System/Library/Extensions/AppleHDA.kext/Contents/Resources	macos-10.11.6/applehda-resources	132	0	604056	AppleHDA 274.12 全部 layout*/Platforms .zlib 与本地化资源（研究用）
+applehda	同上的 .xml.zlib 解压结果	macos-10.11.6/applehda	98	0	7755501	98 个 layout*/Platforms XML（AppleHDA 10.11.6，解压后；CS4208 参考 layout123）
+kexts-all	/System/Library/Extensions	macos-10.10.5/kexts-all	3738	0	481706421	10.10.5 全量 /System/Library/Extensions（241 个顶层条目：194 kext + 25 bundle + plugin/ppp）：IO80211Family 7.3（AirPortBrcm4360 930.37.3 内嵌 Broadcom 7.15.166.24.3）、IOBluetoothFamily 4.3.6f4（20 个 Broadcom .dfu）、AppleHDA 272.18.3、AppleCameraInterface 5.36.0 等；含与本机无关和 Linux 不可用的驱动
+standalone-i386	/usr/standalone/i386	macos-10.10.5/standalone-i386	14	0	25336136	10.10.5 EFI 启动链整棵：Firmware.scap、boot.efi、EfiLoginUI 等 14 个文件
+applehda-resources	/System/Library/Extensions/AppleHDA.kext/Contents/Resources	macos-10.10.5/applehda-resources	126	0	562555	AppleHDA 272.18.3 全部 layout*/Platforms .zlib 与本地化资源（研究用）
+applehda	同上的 .xml.zlib 解压结果	macos-10.10.5/applehda	92	0	6917487	92 个 layout*/Platforms XML（AppleHDA 10.10.5，解压后；CS4208 参考 layout100）

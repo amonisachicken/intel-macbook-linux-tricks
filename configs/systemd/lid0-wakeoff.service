@@ -1,0 +1,11 @@
+[Unit]
+Description=Disable LID0 wakeup (MacBookPro12,1 deep-sleep workaround)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/macbook-revived/lid0-wakeoff
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

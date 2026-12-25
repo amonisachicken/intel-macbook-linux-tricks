@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# T2 + Titan Ridge（JHL7540）专用：s2idle 前后 unbind USB4 的 xHCI。
+#
+# 现象（MacBookAir8,2 / 2026-12-13 实测）：
+#   合盖进入 s2idle 正常，但恢复时：
+#     thunderbolt: WARNING drivers/thunderbolt/ctl.c:1130 at tb_cfg_read (tb_resume_noirq)
+#     xhci_hcd 0000:06:00.0: Controller not ready at resume -19
+#     xhci_hcd 0000:06:00.0: PM: failed to resume: error -19
+#     t2bce_vhci: [81] data URB unexpected completion state=7 ...（键盘/触控板失联）
+#   → 屏幕不亮、内置键鼠无响应，"难以唤醒"。
+#
+# 为什么 thunderbolt-unload 不够：那个 hook 只卸 thunderbolt 模块（NHI 05:00.0），
+# 06:00.0 是 Titan Ridge 的 USB 控制器，由 xhci_hcd 独立驱动，照样会 resume 失败。
+#
+# 做法：s2idle 前把 06:00.0 从 xhci_hcd unbind（该控制器上没有任何设备），恢复后 bind。
+# deep 模式不动（S3 下这套层级本来就不走）。
+set -u
+
+DEV="${T2_USB4_PCI:-0000:06:00.0}"
+DRV=/sys/bus/pci/drivers/xhci_hcd
+mode="$(cat /sys/power/mem_sleep 2>/dev/null || true)"
+
+logger -t t2-usb4-sleep "hook=$1 dev=$DEV mode=$mode"
+[ -e "/sys/bus/pci/devices/$DEV" ] || exit 0
+
+case "${1:-}" in
+  pre)
+    printf '%s\n' "$mode" | grep -q '\[s2idle\]' || exit 0
+    if [ -e "/sys/bus/pci/devices/$DEV/driver" ]; then
+      echo "$DEV" >"$DRV/unbind" 2>/dev/null && touch /run/t2-usb4-unbind.active
+    fi
+    ;;
+  post)
+    if [ -e /run/t2-usb4-unbind.active ]; then
+      echo "$DEV" >"$DRV/bind" 2>/dev/null || echo 1 >/sys/bus/pci/rescan
+      rm -f /run/t2-usb4-unbind.active
+    fi
+    ;;
+esac

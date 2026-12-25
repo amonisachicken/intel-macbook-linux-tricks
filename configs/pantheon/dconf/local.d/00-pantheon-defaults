@@ -1,0 +1,45 @@
+# Pantheon Files：单击只选中，双击打开
+[io/elementary/files/preferences]
+singleclick-select=true
+
+[org/gnome/desktop/interface]
+gtk-theme='EasySur-Light'
+icon-theme='WhiteSur-light'
+color-scheme='default'
+
+# 顶部时钟：12 小时制、不显示日期/秒/星期（与当前本机一致）
+[io/elementary/desktop/wingpanel/datetime]
+clock-format='12h'
+clock-show-date=false
+clock-show-seconds=false
+clock-show-weekday=false
+show-weeks=false
+
+# 窗口按钮：左上角 close/minimize/maximize
+[org/gnome/desktop/wm/preferences]
+button-layout='close,minimize,maximize:'
+
+# 触摸板：自然滚动、双指滚动、轻点不触发点击、打字防误触
+[org/gnome/desktop/peripherals/touchpad]
+accel-profile='default'
+click-method='fingers'
+disable-while-typing=true
+disable-while-typing-timeout=500
+edge-scrolling-enabled=false
+left-handed='mouse'
+middle-click-emulation=false
+natural-scroll=true
+scroll-speed=1.0
+send-events='enabled'
+speed=0.0
+tap-and-drag=true
+tap-and-drag-lock=false
+tap-button-map='default'
+tap-to-click=false
+two-finger-scrolling-enabled=true
+
+# Dock：永不自动隐藏；默认顺序 Files / Podium / Chromium / Mail / Tasks / Calendar / Music / Videos / Photos（AppCenter 不固定）
+[io/elementary/dock]
+autohide-mode='never'
+icon-size=64
+launchers=['io.elementary.files.desktop', 'dev.podium.Podium.desktop', 'chromium.desktop', 'io.elementary.mail.desktop', 'io.elementary.tasks.desktop', 'io.elementary.calendar.desktop', 'io.elementary.music.desktop', 'io.elementary.videos.desktop', 'io.elementary.photos.desktop']

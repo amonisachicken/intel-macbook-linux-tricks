@@ -1,0 +1,186 @@
+<!-- ======================================================================
+     CHAPTER 9
+     ====================================================================== -->
+
+<section class="chapter" id="ch9">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part IV · Desktop and daily use</div>
+    <div class="chapter-number">09</div>
+    <h1>Applications and tools</h1>
+    <p class="lede">
+      A revived laptop needs a browser, an office suite, a media player, a
+      password manager, and a few diagnostic tools. Everything in this chapter
+      comes from the CachyOS/Arch repositories, the AUR, or GitHub — no vendor
+      app store and no copied fonts or wallpapers.
+    </p>
+  </div>
+
+  <h2>9.1 The everyday set</h2>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed \
+  firefox chromium thunderbird \
+  libreoffice-fresh evince \
+  vlc mpv gimp inkscape \
+  keepassxc file-roller p7zip unzip \
+  pantheon-screenshot pavucontrol</pre>
+  </div>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:24%">Package</th><th>What it gives you</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>firefox</code>, <code>chromium</code></td><td>Two independent browsers; Chromium also handles “Install app” web apps. Both use Wayland and VA-API on this GPU.</td></tr>
+      <tr><td><code>thunderbird</code></td><td>Mail, calendar, and RSS. Works with IMAP, Exchange via add-ons, and local mailboxes.</td></tr>
+      <tr><td><code>libreoffice-fresh</code></td><td>Writer, Calc, Impress, Draw. Opens DOCX/XLSX/PPTX; save in ODF or Office formats as needed.</td></tr>
+      <tr><td><code>evince</code></td><td>Lightweight PDF viewer with form and annotation support.</td></tr>
+      <tr><td><code>vlc</code>, <code>mpv</code></td><td>Video and audio playback. VLC is the “just play it” option; mpv is lighter and keyboard-driven.</td></tr>
+      <tr><td><code>gimp</code>, <code>inkscape</code></td><td>Bitmap and vector editing. Both are heavier; install only if you use them.</td></tr>
+      <tr><td><code>keepassxc</code></td><td>Offline password database; can import from other managers and auto-type in XWayland.</td></tr>
+      <tr><td><code>file-roller</code>, <code>p7zip</code>, <code>unzip</code></td><td>Archive handling for zip, 7z, tar, and the occasional Windows installer.</td></tr>
+      <tr><td><code>pantheon-screenshot</code></td><td>Pantheon’s native screenshot tool; already part of the desktop group.</td></tr>
+      <tr><td><code>pavucontrol</code></td><td>Audio routing and profile selection for the CS8409.</td></tr>
+    </tbody>
+  </table>
+  <p class="footnote">
+    <code>obs-studio</code> is deliberately not in the everyday set. It is useful
+    for screen recording but heavy on 8 GB; install it only if you need it
+    (<code>sudo pacman -S obs-studio</code>) and close browser tabs while
+    recording.
+  </p>
+
+  <h2>9.2 Fonts: compatible without copying Windows</h2>
+  <p>
+    Windows fonts are proprietary content and are not part of this guide. The
+    open alternatives cover the common compatibility cases:
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed \
+  noto-fonts noto-fonts-emoji ttf-liberation ttf-dejavu \
+  inter-font ttf-carlito ttf-caladea
+
+# Optional: CJK glyph coverage (large, ~300 MB)
+sudo pacman -S --needed noto-fonts-cjk</pre>
+  </div>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:30%">Open font</th><th>Use it when a document asks for…</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>ttf-liberation</code></td><td>Arial, Times New Roman, Courier New (metric-compatible).</td></tr>
+      <tr><td><code>ttf-carlito</code>, <code>ttf-caladea</code></td><td>Calibri and Cambria (metric-compatible).</td></tr>
+      <tr><td><code>noto-fonts</code>, <code>noto-fonts-emoji</code></td><td>Broad Latin/Greek/Cyrillic coverage and colour emoji.</td></tr>
+      <tr><td><code>noto-fonts-cjk</code></td><td>Chinese, Japanese, and Korean text. Install only if you need it.</td></tr>
+      <tr><td><code>inter-font</code></td><td>A clean UI face for the desktop and browsers.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Do not copy <code>C:\Windows\Fonts</code> or a macOS font collection into
+    Linux. It is a licensing problem, and the metric-compatible replacements
+    above are enough for layout.
+  </p>
+
+  <h2>9.3 Hardware video decode</h2>
+  <p>
+    Kaby Lake’s Iris Plus 640 supports VA-API. Install the Intel media driver
+    and verify it; this makes 1080p/4K video playback much cooler and quieter.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed intel-media-driver libva-utils
+vainfo | grep -E "Driver version|VAProfileH264|VAProfileVP9"</pre>
+  </div>
+  <p class="footnote">
+    Firefox and Chromium can use VA-API on Wayland. If playback is still
+    CPU-bound, check the browser’s hardware-decoding settings and confirm that
+    <code>i915</code> is loaded and that you are not in a <code>nomodeset</code>
+    boot.
+  </p>
+
+  <h2>9.4 Development tools</h2>
+  <div class="code">
+    <div class="code-label">shell · optional</div>
+    <pre>sudo pacman -S --needed \
+  git base-devel neovim python nodejs npm rustup \
+  zsh tmux ripgrep fd fzf jq htop btop</pre>
+  </div>
+  <ul class="tight">
+    <li><code>neovim</code> is a good terminal editor; no custom config is imposed by this guide.</li>
+    <li><code>rustup</code> installs the Rust toolchain per user; <code>nodejs</code>/<code>npm</code> cover most JavaScript tooling.</li>
+    <li><code>zsh</code> is optional. To make it your shell: <code>chsh -s /usr/bin/zsh</code>, then log out and back in.</li>
+    <li><code>htop</code>/<code>btop</code> are useful on 8 GB when a browser tab starts eating memory.</li>
+  </ul>
+
+  <h2>9.5 Printing</h2>
+  <p>
+    CUPS is the standard print stack. Most modern network printers work
+    driverlessly over IPP/AirPrint; older printers may need a vendor driver,
+    which is outside the “repositories and GitHub only” rule.
+  </p>
+  <div class="code">
+    <div class="code-label">shell</div>
+    <pre>sudo pacman -S --needed cups cups-pdf system-config-printer
+sudo systemctl enable --now cups
+
+# Open the printer setup GUI
+system-config-printer</pre>
+  </div>
+
+  <h2>9.6 Optional: Flatpak</h2>
+  <p>
+    If an application you need is not in the Arch repositories, Flathub is the
+    least invasive fallback. It is optional; this guide does not depend on it,
+    and Flathub contains proprietary applications, so check what you install.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · optional</div>
+    <pre>sudo pacman -S --needed flatpak
+flatpak remote-add --if-not-exists flathub \
+  https://flathub.org/repo/flathub.flatpakrepo
+
+# Example: search, then install
+flatpak search &lt;app-name&gt;
+flatpak install flathub &lt;app-id&gt;</pre>
+  </div>
+
+  <h2>9.7 Optional: Chinese input</h2>
+  <p>
+    The base system is English, but fcitx5 is in the repositories if you need
+    Chinese input. No cached configuration is used; you create a fresh profile.
+    For Japanese or Korean, install <code>fcitx5-mozc</code> or
+    <code>fcitx5-hangul</code> and add the matching engine in the same tool.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · optional</div>
+    <pre>sudo pacman -S --needed \
+  fcitx5 fcitx5-configtool fcitx5-chinese-addons fcitx5-gtk fcitx5-qt
+
+mkdir -p "$HOME/.config/environment.d"
+cat &gt; "$HOME/.config/environment.d/90-fcitx5.conf" &lt;&lt;'EOF'
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+EOF
+
+# Run the configuration tool after logging out and back in
+fcitx5-configtool</pre>
+  </div>
+  <p class="footnote">
+    On Wayland, fcitx5 usually starts through its desktop autostart entry. If it
+    does not, add <code>fcitx5 -d</code> to Pantheon’s Startup Applications, then
+    log out and back in. Add the Pinyin engine in
+    <code>fcitx5-configtool</code>.
+  </p>
+
+  <h2>9.8 What is deliberately not in this chapter</h2>
+  <ul class="tight">
+    <li><strong>Windows fonts</strong> — use Liberation, Carlito, Caladea, and Noto.</li>
+    <li><strong>macOS wallpapers</strong> — use <code>gnome-backgrounds</code>, your own photos, or a solid colour.</li>
+    <li><strong>Vendor app stores and Chinese “all-in-one” stores</strong> — not included; install what you need from official repositories or Flathub.</li>
+    <li><strong>Wine games and prebuilt game packs</strong> — not included; install <code>wine</code> from the repositories if you want to experiment.</li>
+  </ul>
+  <p>
+    Appendix C lists the exclusions and the open alternative for each one.
+  </p>
+</section>

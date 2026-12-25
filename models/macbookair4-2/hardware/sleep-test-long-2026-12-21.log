@@ -1,0 +1,71 @@
+===== pre suspend 2026-12-21 01:12:42 CST epoch=1797786762 =====
+action=pre
+uptime=661.62
+cmdline=splash quiet zswap.enabled=0 nowatchdog rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=71
+  charge_now=4749000
+  charge_full=4978000
+  charge_full_design=6700000
+  voltage_now=7834000
+  cycle_count=473
+ADP1_online=0
+wakealarm=
+lid=state:      closed
+lightdm=active
+failed_units=0
+hci0=present
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel CougarPoint HDMI;
+video=/dev/video0 /dev/video1 
+bcm5974=1
+wl=loaded
+wifi=wlan0:unmanaged:
+===== post suspend 2026-12-21 14:30:16 CST epoch=1797834616 =====
+action=post
+uptime=48514.98
+cmdline=splash quiet zswap.enabled=0 nowatchdog rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=57
+  charge_now=3784000
+  charge_full=4978000
+  charge_full_design=6700000
+  voltage_now=7607000
+  cycle_count=473
+ADP1_online=0
+wakealarm=
+lid=state:      open
+lightdm=active
+failed_units=0
+hci0=present
+audio_codecs=Codec: Cirrus Logic CS4206;Codec: Intel CougarPoint HDMI;
+video=/dev/video0 /dev/video1 
+bcm5974=1
+wl=loaded
+wifi=wlan0:unmanaged:
+
+# 内核/服务（同一启动）
+PM: suspend entry (deep)   01:12:42 CST
+PM: suspend exit           14:30:16 CST
+duration                   13h17m34s
+ADP1_online (pre/post)     0 / 0
+lid (pre/post)             closed / open
+wakealarm                  (empty，开盖唤醒)
+failed_units               0
+services                   lightdm, sshd, NetworkManager, ufw, keyd, bluetooth,
+                           thermald, mbpfan, power-profiles-daemon: active
+devices                    wl, btusb, /dev/video0, /dev/video1, bcm5974, hci0: present
+audio                      CS4206 + Intel CougarPoint HDMI codec enumerated
+user sessions              owner user/manager/seat0 present
+battery pre/post           capacity 71% -> 57%; charge_now 4749000 -> 3784000 uAh;
+                           charge_full 4978000 uAh; design 6700000 uAh; cycle 473;
+                           voltage 7834000 -> 7607000 uV
+wifi during sleep          wlan0 unmanaged at pre and post
+systemd-suspend note       User sessions remain unfrozen (nvidia-390xx-utils drop-in); non-fatal
+verify after resume        /opt kit verify: DNS PASS (Global only), no FAIL
+post-test DNS event        user connected Home_5G after resume; per-link DHCP DNS
+                           45.129.10.182 8.8.8.8 appeared, then was fixed by
+                           configure-dns + hardened dispatcher; profile ignore-auto-dns=yes

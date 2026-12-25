@@ -1,0 +1,24 @@
+diff --git a/src/Widgets/WifiInterface.vala b/src/Widgets/WifiInterface.vala
+index e7eebb47..3b6482a2 100644
+--- a/src/Widgets/WifiInterface.vala
++++ b/src/Widgets/WifiInterface.vala
+@@ -315,7 +315,9 @@ public class Network.WifiInterface : Network.WidgetNMInterface {
+             var wifi_dialog = new NMA.WifiDialog (nm_client, connection, wifi_device, i.ap, false) {
+                 deletable = false
+             };
+-            wifi_dialog.transient_for = (Gtk.Window) get_root ();
++            // Wayland 下 transient_for 异步附着，先 present 会先以无父窗口映射再重定位，表现为闪一下；
++            // 这里不设 transient_for，让 NMA 自己居中。
++            wifi_dialog.set_size_request (480, 420);
+ 
+             wifi_dialog.response.connect ((response) => {
+                 if (response == Gtk.ResponseType.OK) {
+@@ -377,7 +379,7 @@ public class Network.WifiInterface : Network.WidgetNMInterface {
+         var hidden_dialog = new NMA.WifiDialog.for_other (nm_client) {
+             deletable = false
+         };
+-        hidden_dialog.transient_for = (Gtk.Window) get_root ();
++        hidden_dialog.set_size_request (480, 420);
+ 
+         hidden_dialog.response.connect ((response) => {
+             if (response == Gtk.ResponseType.OK) {

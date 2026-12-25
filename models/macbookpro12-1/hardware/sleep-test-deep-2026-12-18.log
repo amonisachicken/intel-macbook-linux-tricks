@@ -1,0 +1,87 @@
+# MacBookPro12,1 — CachyOS deep S3 睡眠测试（2026-12-18）
+#
+# 机器状态：CachyOS 7.3.9-1-cachyos；mem_sleep=s2idle [deep]；
+#   /proc/cmdline 含 mem_sleep_default=deep（14:39 set-mem-sleep.sh 写入，14:40 重启生效）。
+#   LID0 已由 lid0-wakeoff.service 关闭（*disabled）。
+# 测试方法：RTC wakealarm +120s，systemctl suspend；单次、无重启。
+# 结果：PM: suspend entry (deep) 14:40:54 -> PM: suspend exit 14:43:00（2m6s）。
+# 唤醒后：Wi-Fi 5GHz（Home_5G, 5745MHz, 400/243Mbit/s）、蓝牙 hci0、LightDM、
+#   /dev/video0、bcm5974 均恢复；failed_units=0；apple-bt-recover 睡眠 hook 已执行。
+# 电量异常：pre/post ADP1_online=0，但 charge_now 4,210,000 -> 4,335,000 µAh
+#   （capacity 65 -> 67），不能用于耗电/功率结论。
+# 对照：LID0 未关闭时（14:36）deep 入睡 8 秒即被唤醒（entry 14:36:35 -> exit 14:36:43），
+#   所以必须关闭 LID0 唤醒源；代价是开盖不唤醒，需要按电源键。
+# 只保留睡眠相关字段；未保存 IP/会话 ID/序列号/MAC。
+
+===== pre suspend 2026-12-18 14:40:48 CST epoch=1797576048 =====
+uptime=23.94
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=65
+  charge_now=4210000
+  charge_full=5397000
+  charge_full_design=6559000
+  voltage_now=11619000
+  cycle_count=98
+ADP1_online=0
+wifi=wlan0:wifi:connected:Home_5G
+bt=present
+lightdm=active
+failed_units=0
+wakealarm=
+lid=state:      open
+lid_wakeup=LID0	  S4	*disabled  platform:PNP0C0D:00
+video=/dev/video0 
+bcm5974=1
+inhibitors=NetworkManager 0   root    605  NetworkManager sleep                                                    NetworkManager needs to turn off networks delay;UPower         0   root    1014 upowerd        sleep                                                    Pause device polling                      delay;lightdm        955 lightdm 978  gsd-media-keys sleep                                                    GNOME handling keypresses                 delay;lightdm        955 lightdm 983  gsd-power      sleep                                                    GNOME needs to lock the screen            delay
+
+===== suspend journal =====
+Dec 18 14:40:25 cachyos kernel: input: Lid Switch as /devices/platform/PNP0C0D:00/input/input0
+Dec 18 14:40:25 cachyos kernel: ACPI: button: Lid Switch [LID0]
+Dec 18 14:40:25 cachyos kernel: rtc_cmos PNP0B00:00: RTC can wake from S4
+Dec 18 14:40:54 cachy-macbook-pro kernel: PM: suspend entry (deep)
+Dec 18 14:43:00 cachy-macbook-pro kernel: PM: suspend exit
+Dec 18 14:40:30 cachy-macbook-pro systemd[1]: Starting Recover Apple Broadcom USB Bluetooth after warm reboot...
+Dec 18 14:40:30 cachy-macbook-pro systemd[1]: Finished Recover Apple Broadcom USB Bluetooth after warm reboot.
+Dec 18 14:43:00 cachy-macbook-pro systemd[1]: apple-bt-recover.service: Deactivated successfully.
+Dec 18 14:43:00 cachy-macbook-pro systemd[1]: Stopped Recover Apple Broadcom USB Bluetooth after warm reboot.
+Dec 18 14:43:00 cachy-macbook-pro systemd[1]: Stopping Recover Apple Broadcom USB Bluetooth after warm reboot...
+Dec 18 14:43:00 cachy-macbook-pro systemd[1]: Starting Recover Apple Broadcom USB Bluetooth after warm reboot...
+Dec 18 14:43:00 cachy-macbook-pro systemd[1]: Finished Recover Apple Broadcom USB Bluetooth after warm reboot.
+
+===== post suspend 2026-12-18 14:43:08 CST epoch=1797576188 =====
+uptime=164.19
+cmdline=quiet nowatchdog splash rw rootflags=subvol=/@ root=UUID=<uuid-redacted> mem_sleep_default=deep
+mem_sleep=s2idle [deep]
+battery=BAT0
+  status=Discharging
+  capacity=67
+  charge_now=4335000
+  charge_full=5397000
+  charge_full_design=6559000
+  voltage_now=11831000
+  cycle_count=98
+ADP1_online=0
+wifi=wlan0:wifi:connected:Home_5G
+bt=present
+lightdm=active
+failed_units=0
+wakealarm=
+lid=state:      open
+lid_wakeup=LID0	  S4	*disabled  platform:PNP0C0D:00
+video=/dev/video0 
+bcm5974=1
+apple_bt_service=active
+lid_service=active
+
+===== 追加：2026-12-18 15:01 LID0 临时恢复后复测 =====
+# 背景：用户怀疑 14:36 的立即唤醒可能是误操作，要求复测。
+# 条件：SLEEP_LID_WAKE 规避临时失效，LID0 S4 *enabled、XHC1 *enabled；盖子 open；
+#   用户明确确认接下来约 3 分钟不触碰键盘/触控板/电源键、不开关盖子。
+# RTC wakealarm 设定 2026-12-18 15:03:17（+120s）；systemctl suspend。
+# 结果：PM: suspend entry (deep) 15:01:18 -> PM: suspend exit 15:01:29，仅 11 秒，
+#   远早于 RTC 设定时间，再次被立即唤醒。
+# 结论：在已确认无操作的前提下仍复现，LID0 唤醒是立即唤醒的原因；已运行 helper/重启
+#   lid0-wakeoff.service 恢复 LID0 *disabled，继续保留规避。

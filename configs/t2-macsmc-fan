@@ -1,0 +1,52 @@
+#!/bin/bash
+# t2-macsmc-fan — T2 机型（macsmc 驱动）的风扇温度曲线。
+#
+# 为什么需要它：t2fanrd（t2linux）只认老的 applesmc 布局
+# /sys/devices/.../APP0001:00/fan*，而新内核把风扇放在
+# .../APP0001:00/macsmc-hwmon/hwmon/hwmonN/fan1_*，t2fanrd 会报 "Fan not found"。
+# 本脚本直接写 macsmc hwmon 的可写节点 fan1_target，逻辑只有一条折线。
+#
+# 安装：sudo ./scripts/cachyos/install-t2-fan.sh   （systemd 单元见安装脚本）
+# 手动跑：sudo t2-macsmc-fan
+
+set -u
+
+find_hwmon() { # <name> -> /sys/class/hwmon/hwmonN
+  local d
+  for d in /sys/class/hwmon/hwmon*; do
+    [ "$(cat "$d/name" 2>/dev/null)" = "$1" ] && { printf '%s' "$d"; return 0; }
+  done
+  return 1
+}
+
+FAN_HW=$(find_hwmon macsmc_hwmon) || { echo "找不到 macsmc_hwmon" >&2; exit 1; }
+TEMP_HW=$(find_hwmon coretemp)    || TEMP_HW=$(find_hwmon macsmc_hwmon) || exit 1
+FAN="$FAN_HW/fan1_target"
+TEMP="$TEMP_HW/temp1_input"
+MIN=$(cat "$FAN_HW/fan1_min" 2>/dev/null || echo 2700)
+MAX=$(cat "$FAN_HW/fan1_max" 2>/dev/null || echo 8000)
+[ -w "$FAN" ] || { echo "$FAN 不可写" >&2; exit 1; }
+
+clamp() { [ "$1" -lt "$MIN" ] && echo "$MIN" || { [ "$1" -gt "$MAX" ] && echo "$MAX" || echo "$1"; }; }
+
+curve() { # 温度(℃) -> 目标转速
+  local t=$1 r
+  if   [ "$t" -le 50 ]; then r=$MIN
+  elif [ "$t" -le 65 ]; then r=$(( MIN + (t - 50) * (4000 - MIN) / 15 ))
+  elif [ "$t" -le 80 ]; then r=$(( 4000 + (t - 65) * (6000 - 4000) / 15 ))
+  elif [ "$t" -le 90 ]; then r=$(( 6000 + (t - 80) * (MAX - 6000) / 10 ))
+  else r=$MAX; fi
+  clamp "$r"
+}
+
+set_fan() { printf '%s' "$1" > "$FAN" 2>/dev/null || return 1; logger -t t2-macsmc-fan "CPU ${2}C -> fan ${1} RPM"; }
+trap 'set_fan "$MIN" "shutdown"; exit 0' TERM INT
+
+LAST=0
+while :; do
+  T=$(( $(cat "$TEMP" 2>/dev/null || echo 50000) / 1000 ))
+  R=$(curve "$T")
+  D=$(( R > LAST ? R - LAST : LAST - R ))
+  [ "$D" -ge 120 ] && { set_fan "$R" "$T" && LAST=$R; }
+  sleep 5
+done

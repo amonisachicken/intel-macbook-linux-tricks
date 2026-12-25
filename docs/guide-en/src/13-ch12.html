@@ -1,0 +1,178 @@
+<!-- ======================================================================
+     CHAPTER 12
+     ====================================================================== -->
+
+<section class="chapter" id="ch12">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part IV · Desktop and daily use</div>
+    <div class="chapter-number">12</div>
+    <h1>Troubleshooting</h1>
+    <p class="lede">
+      Almost every failure on this model has one of a handful of causes: the
+      Apple ESP, the CS8409 amplifier, the Bluetooth C0/C5 mix-up, or Panel Self
+      Refresh. Work from the symptom to the check, and change one thing at a
+      time.
+    </p>
+  </div>
+
+  <h2>12.1 Symptom → cause → fix</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:27%">Symptom</th><th style="width:34%">Check</th><th>Fix</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>No “EFI Boot” in the Option picker</td>
+        <td>Different port/adapter, USB 2.0 stick, checksum.</td>
+        <td>Re-write with <code>dd</code>; reset NVRAM; try another stick (§4.6).</td>
+      </tr>
+      <tr>
+        <td>Live session has no Wi-Fi</td>
+        <td><code>lspci -nnk | grep -A3 -i network</code>; <code>dmesg | grep brcmfmac</code>; <code>rfkill</code>.</td>
+        <td>USB-C Ethernet or phone tethering; check <code>linux-firmware</code>; unblock rfkill (§5.2).</td>
+      </tr>
+      <tr>
+        <td>Installer cannot find the disk</td>
+        <td><code>diskutil list</code> from macOS; FileVault state; free space.</td>
+        <td>Turn FileVault off; shrink APFS correctly; do not use “Install alongside” (§2.8).</td>
+      </tr>
+      <tr>
+        <td>“EFI partition too small”</td>
+        <td>Installer is pointing at the 209.7 MB Apple ESP.</td>
+        <td>Create a new 4 GiB FAT32 partition, mount it at <code>/boot</code>, keep <code>disk0s1</code> untouched (§5.5).</td>
+      </tr>
+      <tr>
+        <td>Black screen after install</td>
+        <td>Did the Limine entry boot? Is <code>i915</code> loading?</td>
+        <td>Boot with <code>nomodeset</code>; add <code>i915.enable_psr=0</code>; regenerate Limine (§5.7, §7.5).</td>
+      </tr>
+      <tr>
+        <td>No Wi-Fi after install</td>
+        <td><code>lspci -nnk</code>, <code>dmesg</code>, <code>rfkill</code>, <code>linux-firmware</code>.</td>
+        <td>Install firmware; unblock; restart NetworkManager; do not install <code>broadcom-wl</code> (§7.1).</td>
+      </tr>
+      <tr>
+        <td>Bluetooth controller missing</td>
+        <td><code>grep -r 8250_dw /etc/modprobe.d/</code>; <code>lsmod</code>; <code>dmesg</code>.</td>
+        <td>Remove the blacklist; load <code>8250_dw</code>/<code>hci_uart</code>; reboot (§7.2).</td>
+      </tr>
+      <tr>
+        <td>Bluetooth disappears after a patch</td>
+        <td><code>ls -l /lib/firmware/brcm/BCM.hcd</code>; <code>dmesg | grep fc4c</code>.</td>
+        <td>A C5 <code>.hcd</code> is installed. Remove it and reboot; never hot-reload <code>8250_dw</code>.</td>
+      </tr>
+      <tr>
+        <td>No audio, card visible</td>
+        <td><code>lsmod | grep cs8409</code>; <code>dkms status</code>; <code>uname -r</code>.</td>
+        <td>Boot 6.18 LTS; rebuild the AUR DKMS package; reboot (§7.3).</td>
+      </tr>
+      <tr>
+        <td>Headphones work, speakers silent</td>
+        <td>Same as above; the amplifiers are not initialized.</td>
+        <td>Confirm the DKMS module, not the mainline codec, is loaded; reinstall the AUR package.</td>
+      </tr>
+      <tr>
+        <td>Microphone very quiet</td>
+        <td>Upstream <code>snd-hda-macbookpro</code> input support is incomplete.</td>
+        <td>Use a headset or USB microphone; raise capture in <code>pavucontrol</code>; do not expect parity with macOS.</td>
+      </tr>
+      <tr>
+        <td>Audio gone after suspend</td>
+        <td>Driver power management is incomplete.</td>
+        <td>Reboot, or reload the codec module; keep s2idle.</td>
+      </tr>
+      <tr>
+        <td>Camera not found</td>
+        <td><code>lspci -nn | grep 14e4:1570</code>; no <code>/dev/video*</code>.</td>
+        <td>Expected. The internal camera needs proprietary firmware; use a USB UVC webcam (§7.9).</td>
+      </tr>
+      <tr>
+        <td>Sleep drains 10%+ in 30 min</td>
+        <td><code>cat /sys/power/mem_sleep</code>; <code>journalctl -b -p err</code>; USB/dock devices.</td>
+        <td>Force s2idle; unplug the dock; check for a failed suspend; keep the lid test (§7.4, §11.3).</td>
+      </tr>
+      <tr>
+        <td>Trackpad dead after wake</td>
+        <td><code>dmesg | grep applespi</code>; corrupted packet messages.</td>
+        <td><code>sudo modprobe -r applespi &amp;&amp; sudo modprobe applespi</code>; add a sleep hook later.</td>
+      </tr>
+      <tr>
+        <td>Fan always on / never on</td>
+        <td><code>sensors</code>; <code>systemctl status mbpfan</code>; <code>/etc/mbpfan.conf</code>.</td>
+        <td>Adjust the curve; check the service; clean the fan; do not disable <code>thermald</code>.</td>
+      </tr>
+      <tr>
+        <td>Dock or external display not recognized</td>
+        <td><code>boltctl list</code>; <code>dmesg | grep -i thunderbolt</code>; try the other port.</td>
+        <td>Authorize with <code>boltctl</code>; replace the cable/adapter; unplug before suspend (§7.10).</td>
+      </tr>
+      <tr>
+        <td>Time is wrong in dual boot</td>
+        <td><code>timedatectl</code>; macOS expects UTC in the RTC.</td>
+        <td><code>sudo timedatectl set-local-rtc 0</code>; enable NTP; reboot.</td>
+      </tr>
+      <tr>
+        <td>LightDM loop or black login</td>
+        <td><code>systemctl status lightdm</code>; <code>journalctl -u lightdm -b</code>.</td>
+        <td>Check <code>pantheon-wayland</code>; re-enable GDM/SDDM as a fallback (§8.6).</td>
+      </tr>
+      <tr>
+        <td>Podium does not open</td>
+        <td><code>echo $XDG_SESSION_TYPE</code>; <code>pgrep -af podium</code>; PATH.</td>
+        <td>Use the Wayland session; run <code>~/.local/bin/podium-launcher toggle</code>; reinstall the user-local release.</td>
+      </tr>
+      <tr>
+        <td>Themes not applied</td>
+        <td>Is the app GTK3 or GTK4/libadwaita?</td>
+        <td>GTK4 ignores GTK themes by design. Check Files/Terminal; log out/in after installing.</td>
+      </tr>
+      <tr>
+        <td>Audio DKMS fails after a kernel update</td>
+        <td><code>dkms status</code>; headers for the new kernel.</td>
+        <td>Boot the previous LTS kernel, install matching headers, <code>sudo dkms autoinstall</code>, reboot.</td>
+      </tr>
+      <tr>
+        <td>“No space left on device”</td>
+        <td><code>df -h</code>; <code>btrfs filesystem usage /</code>; pacman cache.</td>
+        <td><code>sudo pacman -Sc</code>; move large files to external storage; do not run a balance on a full disk without reading about it.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>12.2 Collect these before asking for help</h2>
+  <p>
+    A forum post with these outputs gets a useful answer; “it doesn’t work”
+    does not. Redact serial numbers and MAC addresses before posting.
+  </p>
+  <div class="code">
+    <div class="code-label">shell · diagnostic bundle</div>
+    <pre>{
+  echo "=== OS ==="; cat /etc/os-release
+  echo "=== kernel ==="; uname -a
+  echo "=== boot ==="; cat /proc/cmdline
+  echo "=== PCI ==="; lspci -nnk
+  echo "=== USB ==="; lsusb
+  echo "=== failed units ==="; systemctl --failed
+  echo "=== errors this boot ==="; journalctl -b -p err --no-pager
+  echo "=== dmesg tail ==="; dmesg -T | tail -100
+  echo "=== audio ==="; aplay -l; dkms status
+  echo "=== power ==="; cat /sys/power/mem_sleep
+  echo "=== disk ==="; df -h; findmnt -no FSTYPE /
+} &gt; ~/macbook-diag.txt
+
+# Review, redact, then share the file.</pre>
+  </div>
+
+  <h2>12.3 The one-page recovery rule</h2>
+  <div class="callout ok">
+    <div class="label">If you remember nothing else</div>
+    <ol class="tight">
+      <li>Keep the CachyOS USB. It is the rescue environment.</li>
+      <li>Take a snapshot before a kernel or desktop change.</li>
+      <li>If audio breaks, boot LTS and run <code>sudo dkms autoinstall</code>.</li>
+      <li>If Bluetooth breaks, remove the C5 <code>.hcd</code> and reboot.</li>
+      <li>If the bootloader breaks, boot the USB and run <code>sudo cachy-chroot</code>.</li>
+      <li>If macOS is still installed, <kbd>Option</kbd> at boot always gets you back to it.</li>
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,14 @@
+# MacBookPro11,5 — CS4208 音频回环测试（2026-12-18）
+#
+# 系统：CachyOS 7.3.9-1-cachyos；snd_hda_codec_cs420x 主线；SSID 106b:8000 / layout 128。
+# 混音：Master 45%，Speaker 100% on，Bass Speaker 100% on，Headphone off，
+#       Capture 80%，Internal Mic Boost 100%；未安装 PipeWire 会话。
+# 方法：Python 生成 48 kHz/16-bit stereo 正弦 WAV（440 Hz、100 Hz），
+#   aplay -D plughw:0,0 播放 2 s，同时 arecord -D plughw:0,0 录 4 s；
+#   取录音 0.9–1.9 s 段做 Hann 窗 DFT。
+# 结果（幅度，任意单位）：
+#   440 Hz 录音：窗口 RMS 113.3；440 Hz 幅度 45.9；邻近 155/35/125 Hz 为 11.5/9.7/9.7。
+#   100 Hz 录音：窗口 RMS 50.4；100 Hz 幅度 5.6；45 Hz 为 23.5，低频噪声/哼声主导。
+# 结论：440 Hz 扬声器→内置麦链路可检测到；100 Hz 低音段弱，无法证明 woofer 正常。
+#   这与 12,1（同 CS4208）的 woofer 未解决结论一致；未安装任何第三方音频驱动。
+# 待人工确认：耳机插拔、麦克风录音、外放低音听感。

@@ -1,0 +1,245 @@
+<!-- ======================================================================
+     FRONT MATTER — BEFORE YOU BEGIN
+     ====================================================================== -->
+
+<section class="front" id="before">
+  <div class="kicker">Front matter · Read this first</div>
+  <h1>Before you begin</h1>
+  <p class="lede">
+    This is a guide for one specific computer: the 13-inch MacBook Pro (2017)
+    with two Thunderbolt 3 ports and no Touch Bar, identified by Apple as
+    <strong>MacBookPro14,1</strong>. The advice is intentionally narrow because
+    this model is unusually friendly to Linux — and a few of its details are
+    easy to get wrong.
+  </p>
+
+  <h2>What this guide covers</h2>
+  <ul class="tight">
+    <li>Preparing macOS, backing up, and checking the EFI partition before anything is erased.</li>
+    <li>Downloading, verifying, and writing the CachyOS ISO to a USB stick.</li>
+    <li>Booting the installer, choosing a partition layout, and installing with Limine.</li>
+    <li>Fixing the hardware that does not work out of the box: audio, Bluetooth edge cases, sleep, display, fan control, and brightness keys.</li>
+    <li>Installing the Pantheon desktop and a small, macOS-flavoured set of themes and applications — all from package repositories, the AUR, or GitHub.</li>
+    <li>Verifying the result and recovering if something goes wrong.</li>
+  </ul>
+
+  <h2>What it deliberately leaves out</h2>
+  <p>
+    This guide deliberately uses no private offline cache. Everything you are
+    told to install is fetched from a package manager, the Arch User Repository
+    (AUR), or a public GitHub repository.
+  </p>
+
+  <div class="callout danger">
+    <div class="label">No Apple firmware, fonts, or wallpapers</div>
+    <p>
+      This guide does not include or link to Apple firmware blobs, Windows fonts,
+      macOS wallpapers, vendor app-store packages, or prebuilt theme binaries
+      from a private cache. In particular, the FaceTime HD camera is
+      <strong>out of scope</strong>: it needs a proprietary Apple firmware blob
+      that is not redistributable through a package manager or GitHub. Use a USB
+      webcam instead (see §7.9).
+    </p>
+  </div>
+
+  <div class="callout warn">
+    <div class="label">This guide can erase your disk</div>
+    <p>
+      Partitioning and <code>dd</code> are destructive. Back up first, read every
+      disk number twice, and keep a macOS recovery path until you have used the
+      Linux install for a week. The guide is provided as-is, without warranty;
+      you are responsible for your data and your hardware.
+    </p>
+  </div>
+
+  <h2>What you should already have</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:30%">Item</th><th>Why it matters</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>A working MacBookPro14,1</td><td>The whole guide is calibrated to its parts: BCM4350 Wi-Fi, BCM4350C0 Bluetooth, CS8409 audio, BCM1570 camera, Apple SPI keyboard.</td></tr>
+      <tr><td>macOS still booting</td><td>You need it to back up, update firmware, shrink APFS, and create the USB. If macOS is already gone, use another Mac or a Linux machine for the USB steps.</td></tr>
+      <tr><td>An 8 GB or larger USB stick</td><td>The ISO is written raw; the stick will be erased. USB 2.0 drives are sometimes more reliable in the Mac boot picker.</td></tr>
+      <tr><td>A USB-C adapter or USB-C stick</td><td>This Mac has only two Thunderbolt 3 / USB-C ports. A cheap USB-A stick needs a trustworthy adapter.</td></tr>
+      <tr><td>Internet during installation</td><td>The CachyOS desktop ISO is an online installer. It downloads packages while installing.</td></tr>
+      <tr><td>An external drive</td><td>Time Machine, plus an exFAT volume for files you want to keep. Linux reads exFAT natively; APFS is read-only at best.</td></tr>
+      <tr><td>A charger</td><td>Installation, AUR builds, and first updates are power-hungry on an old battery.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How to read this guide</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:26%">Convention</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>monospace</code></td><td>A command, path, package name, or configuration value. Copy it exactly unless it contains <code>&lt;angle brackets&gt;</code>.</td></tr>
+      <tr><td><span class="pill info">Do this</span></td><td>A safe, recommended step. Most commands are meant to be run in a terminal as your normal user, with <code>sudo</code> where shown.</td></tr>
+      <tr><td><span class="pill warn">Careful</span></td><td>A step that can break boot, audio, Bluetooth, or data if done in the wrong order.</td></tr>
+      <tr><td><span class="pill no">Do not</span></td><td>A known trap. The most important ones are repeated in the troubleshooting chapter.</td></tr>
+      <tr><td><span class="pill gray">Field note</span></td><td>An observation from the reference install on the same model. Your unit may differ slightly.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>A note on versions and dates</h2>
+  <p>
+    This edition was written in <strong>December 2026</strong> against the
+    CachyOS <code>261123</code> ISO, the <code>7.3.7</code> default kernel, the
+    <code>6.18.66</code> LTS kernel, and the package versions listed in §1.5.
+    CachyOS is a rolling release: package versions move, but the shape of the
+    install and the hardware fixes are stable. Where a version matters, the
+    guide says so. Always prefer the checksum and instructions published on the
+    official CachyOS download page over a number printed here.
+  </p>
+
+  <h2>License and provenance</h2>
+  <p>
+    The hardware details, failure modes, and version notes come from the
+    MacBook Revived project’s model library for <code>MacBookPro14,1</code> and
+    from a reference install on the same model: CachyOS 7.3.7 with a patched
+    CS8409 driver, Pantheon, <code>mbpfan</code>, and s2idle. This guide
+    recommends the 6.18 LTS kernel for the audio driver because it avoids that
+    source patch.
+    No Apple firmware blobs, Windows fonts, macOS wallpapers, or prebuilt
+    packages are included or required. The kernel’s <code>linux-firmware</code>
+    package is installed from the distribution repository, as it is on any
+    Linux install.
+  </p>
+  <p>
+    This guide is released under the MIT license, the same license as the
+    project’s scripts and documentation. CachyOS, Apple, MacBook, Broadcom,
+    Cirrus Logic, Pantheon, elementary, and other names are trademarks of their
+    respective owners. The guide is independent and is not endorsed by Apple or
+    the CachyOS project.
+  </p>
+
+  <div class="quote">
+    The goal is not to make Linux look exactly like macOS. It is to make a
+    ten-year-old laptop quiet, cool, connected, and pleasant to use again.
+    <span class="who">The design brief for this guide</span>
+  </div>
+</section>
+
+<!-- ======================================================================
+     FRONT MATTER — THE PLAN
+     ====================================================================== -->
+
+<section class="front" id="plan">
+  <div class="kicker">Front matter · The plan</div>
+  <h1>The plan, at a glance</h1>
+  <p class="lede">
+    A full install takes about half a day, including downloads and a first
+    round of updates. You can stop after any phase and come back later; the
+    machine remains bootable at every point except while the installer is
+    writing the disk.
+  </p>
+
+  <div class="roadmap">
+    <div class="step">
+      <div class="n">01</div>
+      <div class="t">Prepare</div>
+      <div class="d">Back up, update macOS, check EFI, make the USB.</div>
+    </div>
+    <div class="step">
+      <div class="n">02</div>
+      <div class="t">Install</div>
+      <div class="d">Boot the live ISO, choose a layout, install, reboot.</div>
+    </div>
+    <div class="step">
+      <div class="n">03</div>
+      <div class="t">Baseline</div>
+      <div class="d">Update, mirrors, snapshots, essential tools.</div>
+    </div>
+    <div class="step">
+      <div class="n">04</div>
+      <div class="t">Hardware</div>
+      <div class="d">Wi-Fi, Bluetooth, audio, sleep, fan, keys.</div>
+    </div>
+    <div class="step">
+      <div class="n">05</div>
+      <div class="t">Desktop</div>
+      <div class="d">Pantheon, themes, apps, daily polish.</div>
+    </div>
+  </div>
+
+  <h2>Time and difficulty</h2>
+  <table class="compact">
+    <thead>
+      <tr><th style="width:34%">Phase</th><th style="width:18%">Time</th><th>What can go wrong</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Backup and macOS prep</td><td>30–90 min</td><td>Time Machine is slow; FileVault must be off before resizing APFS.</td></tr>
+      <tr><td>Download and USB</td><td>10–40 min</td><td>Slow mirrors; a USB-C adapter the Mac refuses to boot from.</td></tr>
+      <tr><td>Install</td><td>30–60 min</td><td>Choosing the Apple ESP by mistake; no Wi-Fi in the live session.</td></tr>
+      <tr><td>First boot and updates</td><td>15–40 min</td><td>Black screen from PSR; kernel update before DKMS is set up.</td></tr>
+      <tr><td>Hardware fixes</td><td>45–120 min</td><td>Audio DKMS build; Bluetooth blacklist; sleep tuning.</td></tr>
+      <tr><td>Desktop and apps</td><td>30–60 min</td><td>LightDM switching; theme packages; HiDPI expectations.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Two decisions to make now</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="card">
+        <div class="tag">Decision 01</div>
+        <h3>Single system or dual boot?</h3>
+        <p>
+          <strong>Single system</strong> is simplest and gives CachyOS the whole
+          disk. <strong>Dual boot</strong> keeps macOS and is the safer first
+          step if you depend on a Mac-only app. The catch is the tiny Apple EFI
+          partition: you must create a <em>second</em> 4 GiB FAT32 <code>/boot</code>
+          for Limine.
+        </p>
+        <p class="footnote">Recommendation: dual boot for the first week, then erase macOS if you are happy.</p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card green">
+        <div class="tag">Decision 02</div>
+        <h3>Pantheon or KDE?</h3>
+        <p>
+          <strong>Pantheon</strong> gives the closest macOS feel and is the
+          desktop used by the reference install. <strong>KDE Plasma</strong> gives
+          fractional scaling (150%) and is a good fallback if Pantheon feels too
+          large on the 2560×1600 panel. You can install Pantheon after the base
+          system either way.
+        </p>
+        <p class="footnote">Recommendation: start with KDE if you want a safety net; add Pantheon in §8.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Success looks like this</h2>
+  <ul class="check">
+    <li>The Mac boots CachyOS from Limine without <code>nomodeset</code>.</li>
+    <li>Wi-Fi reconnects after a reboot, and Bluetooth sees a mouse or headphones.</li>
+    <li>Speakers and headphones play audio; the internal microphone is usable enough for a call.</li>
+    <li>The lid closes and the machine wakes in a few seconds without a black screen.</li>
+    <li>The fan is quiet at idle and audible under a compile; temperatures are visible.</li>
+    <li>Pantheon (or KDE) starts at 2× or 150% scaling without blurred text.</li>
+    <li>A btrfs snapshot exists before the hardware fixes, and you know how to boot it.</li>
+  </ul>
+
+  <div class="callout field">
+    <div class="label">Field note · the reference unit</div>
+    <p>
+      The reference MacBookPro14,1 is the 2.3 GHz i5 / 8 GB / 256 GB model. Its
+      battery reported 88.6% health after only 41 cycles — the loss is calendar
+      ageing, not use. s2idle resumed in about five seconds. Audio was the only
+      component that needed a third-party driver; the camera was deliberately
+      skipped. Your battery, SSD, and panel may differ, but the platform
+      behaviour is the same.
+    </p>
+  </div>
+
+  <div class="callout ok">
+    <div class="label">Keep the USB</div>
+    <p>
+      Do not reformat the CachyOS USB after installation. It is your rescue
+      environment: boot it, mount the btrfs root, and use <code>cachy-chroot</code>
+      to repair a broken bootloader or roll back a package. Keep the ISO file on
+      another drive as well.
+    </p>
+  </div>
+</section>

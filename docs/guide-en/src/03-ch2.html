@@ -1,0 +1,188 @@
+<!-- ======================================================================
+     CHAPTER 2
+     ====================================================================== -->
+
+<section class="chapter" id="ch2">
+  <div class="chapter-head">
+    <div class="chapter-kicker">Part I · Prepare</div>
+    <div class="chapter-number">02</div>
+    <h1>Prepare macOS</h1>
+    <p class="lede">
+      The safest install starts with a boring checklist: a backup you have
+      tested, the last firmware macOS can give this machine, FileVault off, and
+      a clear picture of the disk. Do this once and the Linux side becomes much
+      less dramatic.
+    </p>
+  </div>
+
+  <h2>2.1 Back up, then verify the backup</h2>
+  <p>
+    Use Time Machine to an external drive, and let it finish. A backup that has
+    never been opened is a hope, not a backup: open a few files from the
+    snapshot before you continue.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre>tmutil listlocalsnapshots /
+tmutil destinationinfo
+tmutil latestbackup</pre>
+  </div>
+  <ul class="tight">
+    <li>Connect the Time Machine drive and run a manual backup from System Settings → General → Time Machine.</li>
+    <li>Copy irreplaceable files to a second drive as well. Two copies on two devices is the minimum.</li>
+    <li>Export browser bookmarks and passwords, and make sure you know your Apple ID password. You will need it if you ever reinstall macOS.</li>
+    <li>Back up <code>~/.ssh</code>, GPG keys, license keys, tax documents, photos, and any local Git repositories.</li>
+  </ul>
+
+  <h2>2.2 Update macOS to its last supported release</h2>
+  <p>
+    Apple firmware and SMC updates only arrive through macOS. Once Linux is
+    installed, there is no supported way to update them. Update <em>before</em>
+    you erase anything, even if you plan a single-system install.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre>sw_vers
+softwareupdate --list
+sudo softwareupdate --install --all</pre>
+  </div>
+  <p>
+    For this model the final supported major release is macOS 13 Ventura
+    (13.7.8 at the time of writing). Install the latest 13.7.x update, reboot,
+    and check again. If you keep macOS for dual boot, re-check after the
+    install; if you erase it, this is your last chance.
+  </p>
+
+  <h2>2.3 Turn FileVault off</h2>
+  <p>
+    FileVault encrypts the APFS volume. You cannot reliably shrink an encrypted
+    container from Disk Utility, and Linux cannot read it anyway. Turn it off,
+    wait for decryption to finish, and keep the Mac plugged in.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre>fdesetup status
+sudo fdesetup disable</pre>
+  </div>
+  <p class="footnote">
+    The GUI path is System Settings → Privacy &amp; Security → FileVault → Turn Off.
+    Decryption can take tens of minutes on a full 256 GB drive. Do not start the
+    shrink until <code>fdesetup status</code> says <code>FileVault is Off.</code>
+  </p>
+
+  <h2>2.4 Sign out of iCloud and Find My</h2>
+  <p>
+    This model has no T2 and therefore no Activation Lock, so a wiped disk will
+    not lock you out. Signing out is still worth it: it avoids “Find My”
+    confusion, removes the Mac from your account, and forces a clean break if
+    you later sell or give away the machine.
+  </p>
+  <ul class="tight">
+    <li>System Settings → [your name] → Sign Out. Keep a copy of anything stored only in iCloud Drive.</li>
+    <li>If you use iMessage or FaceTime, sign out separately; deauthorize the Mac if you are leaving Apple’s ecosystem.</li>
+    <li>Record the Wi-Fi network name and password. The CachyOS live session needs the internet.</li>
+  </ul>
+
+  <h2>2.5 Check the EFI partition and the APFS layout</h2>
+  <p>
+    This is the step people skip and then regret. Apple gives this model a
+    <strong>209.7 MB</strong> EFI system partition. That is enough for macOS,
+    but not enough for a 4 GiB Limine <code>/boot</code>.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre>diskutil list
+sudo diskutil mount disk0s1
+df -h /Volumes/EFI
+diskutil apfs list</pre>
+  </div>
+  <p>
+    Confirm three things: the EFI partition is about 210 MB, the APFS container
+    is the rest of the disk, and you know which <code>disk0sN</code> is macOS.
+    The exact numbers differ per machine; write them down.
+  </p>
+
+  <div class="callout warn">
+    <div class="label">Never “fix” the Apple ESP by formatting it</div>
+    <p>
+      The 209.7 MB partition holds macOS boot files. Deleting or formatting it
+      breaks macOS startup and may require Internet Recovery. If you dual boot,
+      the correct move is to create a <strong>second</strong> EFI partition for
+      Linux, not to enlarge or reuse the Apple one.
+    </p>
+  </div>
+
+  <h2>2.6 Recovery without a second USB</h2>
+  <p>
+    Time Machine plus the Mac’s built-in Internet Recovery
+    (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>R</kbd> at boot) is enough for most
+    people. This guide does not walk through creating a separate macOS installer
+    USB: that is Apple software, outside the “package manager or GitHub” rule
+    used for everything installed on the Linux side. If you want a fully offline
+    macOS fallback, create it with Apple’s own tools before you erase the disk;
+    it is optional and not required for the CachyOS install.
+  </p>
+
+  <h2>2.7 Move your data to a Linux-friendly drive</h2>
+  <p>
+    Linux can read APFS only with third-party, read-only tools, and writing to
+    APFS is not something you want on a migration day. Use an exFAT drive for
+    the files you want on both sides. CachyOS mounts exFAT out of the box.
+  </p>
+  <div class="code">
+    <div class="code-label">macOS · terminal</div>
+    <pre># Example: copy the folders you actually need
+rsync -a --progress ~/Documents /Volumes/Archive/
+rsync -a --progress ~/Pictures  /Volumes/Archive/
+rsync -a --progress ~/.ssh      /Volumes/Archive/ssh-backup/</pre>
+  </div>
+  <ul class="tight">
+    <li>Do not copy the whole <code>~/Library</code>; it is mostly caches and macOS-only configuration.</li>
+    <li>Export browser data as HTML/CSV, not as a browser profile. It imports cleanly into Firefox or Chromium.</li>
+    <li>If you use a password manager, confirm the vault syncs or export an encrypted backup.</li>
+    <li>Keep the external drive formatted exFAT if you want to write to it from both macOS and Linux.</li>
+  </ul>
+
+  <h2>2.8 If you will dual boot: shrink APFS correctly</h2>
+  <p>
+    Skip this section for a single-system install. For dual boot, leave macOS
+    installed and create free space at the end of the disk. The CachyOS
+    installer will use that free space for a new 4 GiB <code>/boot</code> and a
+    btrfs root.
+  </p>
+  <ol>
+    <li>Confirm FileVault is off and the Mac is plugged in.</li>
+    <li>Open Disk Utility → View → Show All Devices.</li>
+    <li>Select the APFS <em>container</em> (not a volume), click Partition, and shrink it to leave <strong>80–120 GB</strong> of free space.</li>
+    <li>Apply. If Disk Utility refuses, boot into Recovery and try again, or use <code>diskutil apfs resizeContainer</code> with expert supervision.</li>
+    <li>Do <strong>not</strong> create a new APFS volume in the free space. Leave it unallocated for Linux.</li>
+  </ol>
+  <div class="code">
+    <div class="code-label">macOS · verify</div>
+    <pre>diskutil list
+diskutil apfs list
+# The container should now show free space at the end.</pre>
+  </div>
+
+  <div class="callout danger">
+    <div class="label">Do not erase yet</div>
+    <p>
+      Do not click “Erase” in Disk Utility, and do not start the CachyOS
+      installer’s automatic erase until you have booted the USB once and
+      confirmed that the live session sees Wi-Fi, the keyboard, and the
+      trackpad. That five-minute test is your escape hatch.
+    </p>
+  </div>
+
+  <h2>2.9 The pre-install checklist</h2>
+  <ul class="check">
+    <li>Time Machine backup completed and at least one file restored from it.</li>
+    <li>Second copy of irreplaceable files on an exFAT drive.</li>
+    <li>macOS updated to the latest 13.7.x; firmware/SMC current.</li>
+    <li>FileVault off and decryption finished.</li>
+    <li>iCloud/Find My signed out; Wi-Fi password recorded.</li>
+    <li>EFI size known (about 209.7 MB) and the macOS disk identified.</li>
+    <li>Dual boot only: 80–120 GB of unallocated space at the end of the disk.</li>
+    <li>macOS recovery path understood: Time Machine, Internet Recovery, or a USB installer.</li>
+  </ul>
+</section>

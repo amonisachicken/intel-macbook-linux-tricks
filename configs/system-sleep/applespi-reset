@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# BCM 机型唤醒后 applespi 可能持续收到畸形 SPI 包，触摸板失联。
+# post 阶段重载 applespi，重新初始化 SPI 键盘/触摸板。
+set -u
+
+case "${1:-}" in
+  post)
+    logger -t applespi-sleep "hook=post reset applespi"
+    modprobe -r applespi 2>/dev/null || true
+    sleep 1
+    modprobe applespi 2>/dev/null || true
+    ;;
+esac

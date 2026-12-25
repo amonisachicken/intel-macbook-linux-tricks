@@ -1,0 +1,6 @@
+#!/bin/sh
+# 关闭 LID0 唤醒源（若当前是 enabled；/proc/acpi/wakeup 是 toggle，不能盲写）。
+# MacBookPro12,1：开盖状态下 deep 睡眠会被 LID0 立刻唤醒，只有关掉它才能稳定入睡。
+if awk '$1 == "LID0" && $3 == "*enabled" {found=1} END {exit !found}' /proc/acpi/wakeup 2>/dev/null; then
+  echo LID0 > /proc/acpi/wakeup
+fi
